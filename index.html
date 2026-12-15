@@ -1,0 +1,930 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>퇴근 런: 시골행 탈출 작전</title>
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      user-select: none;
+    }
+    html, body {
+      width: 100%;
+      height: 100%;
+      overflow: hidden; /* T02-C10, C11: 가로/세로 오버플로 0건 보장 */
+      background-color: #181c24;
+      color: #f1f5f9;
+      font-family: 'Pretendard', -apple-system, BlinkMacSystemFont, 'Malgun Gothic', sans-serif;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+    }
+    #app-container {
+      width: 100%;
+      max-width: 1040px;
+      height: 100vh;
+      max-height: 740px;
+      display: flex;
+      flex-direction: column;
+      padding: 12px 16px;
+      gap: 10px;
+    }
+    /* 상단 상태바 & 옵션 (T02-C05, T02-C27) */
+    #top-bar {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      background: #232936;
+      border: 1px solid #334155;
+      border-radius: 10px;
+      padding: 8px 14px;
+      font-size: 14px;
+      gap: 8px;
+    }
+    .status-group, .control-group {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+    .badge {
+      background: #0f172a;
+      padding: 4px 10px;
+      border-radius: 6px;
+      border: 1px solid #334155;
+      font-weight: 600;
+    }
+    .badge span {
+      color: #38bdf8;
+    }
+    button {
+      background: #334155;
+      color: #f8fafc;
+      border: 1px solid #475569;
+      padding: 6px 12px;
+      border-radius: 6px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 0.15s;
+    }
+    button:hover {
+      background: #475569;
+    }
+    button.active {
+      background: #0284c7;
+      border-color: #38bdf8;
+    }
+    button.primary {
+      background: #10b981;
+      border-color: #34d399;
+      color: #064e3b;
+      font-size: 16px;
+      padding: 10px 24px;
+    }
+    button.primary:hover {
+      background: #34d399;
+    }
+    button.danger {
+      background: #e11d48;
+      border-color: #fb7185;
+      color: #fff;
+      font-size: 16px;
+      padding: 10px 24px;
+    }
+    button.danger:hover {
+      background: #f43f5e;
+    }
+    /* 메인 캔버스 영역 */
+    #stage-wrapper {
+      position: relative;
+      flex: 1;
+      width: 100%;
+      background: #0f172a;
+      border: 2px solid #334155;
+      border-radius: 12px;
+      overflow: hidden;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    canvas {
+      width: 100%;
+      height: 100%;
+      display: block;
+      cursor: none;
+    }
+    /* 오버레이 UI */
+    .overlay {
+      position: absolute;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.88);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 24px;
+      gap: 16px;
+      z-index: 10;
+    }
+    .overlay.hidden {
+      display: none;
+    }
+    .overlay h1 {
+      font-size: 30px;
+      color: #38bdf8;
+      margin-bottom: 4px;
+    }
+    .overlay h2 {
+      font-size: 28px;
+      color: #fb7185;
+    }
+    .overlay p {
+      font-size: 15px;
+      line-height: 1.6;
+      color: #cbd5e1;
+      max-width: 560px;
+    }
+    .btn-row {
+      display: flex;
+      gap: 12px;
+      flex-wrap: wrap;
+      justify-content: center;
+    }
+    .guide-box {
+      background: #1e293b;
+      border: 1px solid #475569;
+      border-radius: 10px;
+      padding: 18px 22px;
+      text-align: left;
+      max-width: 560px;
+      font-size: 14px;
+      line-height: 1.7;
+    }
+    .guide-box li {
+      margin-left: 18px;
+      margin-bottom: 6px;
+    }
+    /* 하단 상시 규칙 안내 바 (T02-C03, T02-C04) */
+    #bottom-rule-bar {
+      background: #232936;
+      border: 1px solid #334155;
+      border-radius: 8px;
+      padding: 7px 14px;
+      font-size: 13px;
+      color: #cbd5e1;
+      display: flex;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+    #bottom-rule-bar strong {
+      color: #34d399;
+    }
+  </style>
+</head>
+<body>
+  <div id="app-container">
+    <!-- 상단 상태 및 옵션 바 -->
+    <div id="top-bar">
+      <div class="status-group">
+        <div class="badge">상태: <span id="ui-state">인트로</span></div>
+        <div class="badge">진행률: <span id="ui-progress">0%</span></div>
+        <div class="badge">세이브: <span id="ui-checkpoint">미도달</span></div>
+        <div class="badge">경과: <span id="ui-time">0.0초</span></div>
+        <div class="badge">최고기록: <span id="ui-best">-</span></div>
+      </div>
+      <div class="control-group">
+        <button id="btn-diff" title="난이도 값(장애물 속도) 전환">난이도: 보통 (1.0x)</button>
+        <button id="btn-mute">효과음: 켜짐</button>
+        <button id="btn-motion">움직임 줄이기: 끔</button>
+        <button id="btn-pause">일시정지 (P)</button>
+      </div>
+    </div>
+
+    <!-- 게임 캔버스 및 화면 오버레이 -->
+    <div id="stage-wrapper">
+      <canvas id="gameCanvas" width="960" height="540"></canvas>
+
+      <!-- 인트로 애니메이션 스킵 버튼 -->
+      <div id="intro-hud" style="position:absolute; bottom:16px; right:16px; z-index:5;">
+        <button id="btn-skip-intro">애니메이션 건너뛰기 ▶</button>
+      </div>
+
+      <!-- 타이틀 화면 (애니메이션 종료 후 표시) -->
+      <div id="screen-title" class="overlay hidden">
+        <h1>🏃 퇴근 런: 시골행 탈출 작전</h1>
+        <p>야근 지옥 회사에서 날아오는 서류 뭉치와 회식 소집을 피해<br>평화로운 시골 할머니 댁까지 무사히 탈출하세요!</p>
+        <div class="btn-row">
+          <button id="btn-start" class="primary">게임 시작</button>
+          <button id="btn-how">게임 방법</button>
+        </div>
+        <div style="font-size:13px; color:#94a3b8; margin-top:6px;">
+          보존 기록 — 총 탈출 성공: <strong id="title-clears">0</strong>회 | 최단 시간: <strong id="title-best">-</strong>
+          <button id="btn-reset-save" style="margin-left:8px; padding:3px 8px; font-size:12px;">기록 초기화</button>
+        </div>
+      </div>
+
+      <!-- 게임 방법 모달 -->
+      <div id="screen-how" class="overlay hidden">
+        <h1>📖 게임 방법 및 규칙</h1>
+        <div class="guide-box">
+          <ul>
+            <li><strong>조작 방법:</strong> 게임 화면 위에서 <strong>마우스 커서</strong>를 움직이면 주인공이 커서 위치를 따라 이동합니다. (일시정지: <code>P</code> 또는 <code>Space</code>)</li>
+            <li><strong>성공 조건:</strong> 회사 구역(0%)을 출발해 <strong>진행률 100%(시골 마을)</strong>에 도달하면 탈출에 성공합니다.</li>
+            <li><strong>실패 조건:</strong> 날아오는 <strong>위험물(야근 서류, 빨간 결재판, 커피 폭탄)</strong>에 닿으면 즉시 실패합니다.</li>
+            <li><strong>세이브포인트(50%):</strong> 중간 지점의 <strong>시골행 버스 정류장(50%)</strong>을 통과하면 중간 저장되어, 실패 시 정류장부터 다시 출발할 수 있습니다.</li>
+            <li><strong>난이도 비교 설정:</strong> 상단 <code>난이도</code> 버튼으로 장애물 속도를 <code>보통(1.0x)</code>과 <code>어려움(1.35x)</code> 중 선택할 수 있습니다.</li>
+          </ul>
+        </div>
+        <button id="btn-close-how" class="primary">닫기</button>
+      </div>
+
+      <!-- 실패 화면 (심플하게 실패 메시지와 재시작만 표시) -->
+      <div id="screen-fail" class="overlay hidden">
+        <h2>실패!</h2>
+        <p id="fail-reason">위험물에 부딪혀 야근 지옥으로 끌려갔습니다.</p>
+        <div class="btn-row">
+          <button id="btn-retry-cp" class="primary hidden">세이브포인트(50%)부터 재시작</button>
+          <button id="btn-retry-start" class="danger">처음부터 다시 시작</button>
+        </div>
+      </div>
+
+      <!-- 일시정지 화면 -->
+      <div id="screen-pause" class="overlay hidden">
+        <h1>⏸ 일시정지</h1>
+        <p>창 전환 또는 일시정지 버튼으로 게임이 멈췄습니다.<br>재개하면 멈춘 시점부터 이어집니다.</p>
+        <button id="btn-resume" class="primary">계속하기</button>
+      </div>
+
+      <!-- 엔딩 애니메이션 후 재시작 버튼 -->
+      <div id="ending-hud" class="overlay hidden" style="background: rgba(15, 23, 42, 0.45); justify-content: flex-end; padding-bottom: 28px;">
+        <div style="background: rgba(15, 23, 42, 0.9); padding: 16px 28px; border-radius: 12px; border: 1px solid #34d399;">
+          <h1 style="color:#34d399; font-size:24px; margin-bottom:6px;">🌿 시골 탈출 성공! 평화로운 휴식 중...</h1>
+          <p id="ending-stats" style="margin-bottom:12px;">클리어 시간: 0.0초</p>
+          <button id="btn-play-again" class="primary">다시 탈출하기 (초기화 후 재시작)</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- 하단 상시 노출 규칙 & 조작 안내 (T02-C03, T02-C04) -->
+    <div id="bottom-rule-bar">
+      <span><strong>[조작]</strong> 마우스 이동으로 캐릭터 조종 / P키 일시정지</span>
+      <span><strong>[규칙]</strong> 위험물 회피하며 100% 도달 시 성공 (50% 버스정류장 세이브포인트)</span>
+    </div>
+  </div>
+
+  <script>
+    (() => {
+      const canvas = document.getElementById('gameCanvas');
+      const ctx = canvas.getContext('2d');
+      const W = canvas.width;
+      const H = canvas.height;
+
+      // UI 요소
+      const uiState = document.getElementById('ui-state');
+      const uiProgress = document.getElementById('ui-progress');
+      const uiCheckpoint = document.getElementById('ui-checkpoint');
+      const uiTime = document.getElementById('ui-time');
+      const uiBest = document.getElementById('ui-best');
+      const titleClears = document.getElementById('title-clears');
+      const titleBest = document.getElementById('title-best');
+
+      const screenTitle = document.getElementById('screen-title');
+      const screenHow = document.getElementById('screen-how');
+      const screenFail = document.getElementById('screen-fail');
+      const screenPause = document.getElementById('screen-pause');
+      const introHud = document.getElementById('intro-hud');
+      const endingHud = document.getElementById('ending-hud');
+      const btnRetryCp = document.getElementById('btn-retry-cp');
+
+      // ---------------------------------------------------------
+      // 1. 저장 데이터 관리 및 손상 복구 (T02-C22 ~ T02-C25)
+      // ---------------------------------------------------------
+      const STORAGE_KEY = 'rural_escape_save_v1';
+      const DEFAULT_SAVE = { bestTime: null, clears: 0 };
+
+      function loadSaveData() {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          if (!raw) return { ...DEFAULT_SAVE }; // 빈 저장값 처리
+          const parsed = JSON.parse(raw);
+          if (typeof parsed !== 'object' || parsed === null) throw new Error('Invalid object');
+          const validBest = (parsed.bestTime === null || (typeof parsed.bestTime === 'number' && Number.isFinite(parsed.bestTime) && parsed.bestTime > 0))
+            ? parsed.bestTime : null;
+          const validClears = (typeof parsed.clears === 'number' && Number.isInteger(parsed.clears) && parsed.clears >= 0)
+            ? parsed.clears : 0;
+          return { bestTime: validBest, clears: validClears };
+        } catch (e) {
+          // 손상된 저장값 자동 복구
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(DEFAULT_SAVE));
+          return { ...DEFAULT_SAVE };
+        }
+      }
+
+      function persistSaveData(data) {
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
+        } catch (e) {
+          // 스토리지 제한 환경 예외 방지
+        }
+      }
+
+      let saveData = loadSaveData();
+
+      function refreshSaveUI() {
+        const bestStr = saveData.bestTime ? `${saveData.bestTime.toFixed(1)}초` : '-';
+        uiBest.textContent = bestStr;
+        titleBest.textContent = bestStr;
+        titleClears.textContent = saveData.clears;
+      }
+      refreshSaveUI();
+
+      // ---------------------------------------------------------
+      // 2. Web Audio API 효과음 (외부 파일 없이 내장) (T02-C26, C27)
+      // ---------------------------------------------------------
+      let audioCtx = null;
+      let isMuted = false;
+      let reduceMotion = false;
+
+      function playSound(type) {
+        if (isMuted) return;
+        try {
+          if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+          if (audioCtx.state === 'suspended') audioCtx.resume();
+          const osc = audioCtx.createOscillator();
+          const gain = audioCtx.createGain();
+          osc.connect(gain);
+          gain.connect(audioCtx.destination);
+          const now = audioCtx.currentTime;
+
+          if (type === 'checkpoint') {
+            osc.type = 'sine';
+            osc.frequency.setValueAtTime(523.25, now);
+            osc.frequency.setValueAtTime(659.25, now + 0.08);
+            gain.gain.setValueAtTime(0.12, now);
+            gain.gain.exponentialRampToValueAtTime(0.001, now + 0.25);
+            osc.start(now);
+            osc.stop(now + 0.25);
+          } else if (type === 'fail') {
+            osc.type = 'sawtooth';
+            osc.frequency.setValueAtTime(220, now);
+            osc.frequency.linearRampToValueAtTime(90, now + 0.3);
+            gain.gain.setValueAtTime(0.15, now);
+            gain.gain.exponentialRampToValueAtTime(0.001, now + 0.32);
+            osc.start(now);
+            osc.stop(now + 0.32);
+          } else if (type === 'clear') {
+            osc.type = 'triangle';
+            osc.frequency.setValueAtTime(523.25, now);
+            osc.frequency.setValueAtTime(659.25, now + 0.1);
+            osc.frequency.setValueAtTime(783.99, now + 0.2);
+            gain.gain.setValueAtTime(0.14, now);
+            gain.gain.exponentialRampToValueAtTime(0.001, now + 0.45);
+            osc.start(now);
+            osc.stop(now + 0.45);
+          }
+        } catch (e) {}
+      }
+
+      // ---------------------------------------------------------
+      // 3. 게임 상태 및 난이도 변수 (T02-C18 ~ T02-C21)
+      // ---------------------------------------------------------
+      // 변경 가능한 단일 난이도 파라미터: obstacleSpeedMult (보통 1.0 vs 어려움 1.35)
+      let difficultyHard = false;
+      function getSpeedMultiplier() {
+        return difficultyHard ? 1.35 : 1.0;
+      }
+
+      const TOTAL_DISTANCE = 3000; // 총 탈출 거리 (1500 = 50% 세이브포인트)
+      const CHECKPOINT_DIST = 1500;
+
+      let gameState = 'INTRO'; // INTRO, TITLE, PLAYING, PAUSED, FAIL, ENDING
+      let introTimer = 0;
+      const INTRO_DURATION = 4.2; // 4.2초 인트로 애니메이션
+
+      // 현재 판 상태 (재시작 시 초기화되는 값)
+      let distance = 0;
+      let elapsedTime = 0;
+      let checkpointReached = false;
+      let obstacles = [];
+      let particles = [];
+      let spawnTimer = 0;
+      let shakeTimer = 0;
+      let lastActionTimestamp = 0; // 연속 입력 중복 방지 (T02-C12)
+
+      const player = {
+        x: 140,
+        y: H / 2,
+        targetX: 140,
+        targetY: H / 2,
+        radius: 16
+      };
+
+      function hideAllOverlays() {
+        screenTitle.classList.add('hidden');
+        screenHow.classList.add('hidden');
+        screenFail.classList.add('hidden');
+        screenPause.classList.add('hidden');
+        introHud.classList.add('hidden');
+        endingHud.classList.add('hidden');
+      }
+
+      function setGameState(newState) {
+        gameState = newState;
+        hideAllOverlays();
+        const stateLabels = {
+          INTRO: '인트로 애니메이션',
+          TITLE: '대기 (타이틀)',
+          PLAYING: '탈출 진행 중',
+          PAUSED: '일시정지',
+          FAIL: '탈출 실패',
+          ENDING: '탈출 성공 (엔딩)'
+        };
+        uiState.textContent = stateLabels[newState] || newState;
+
+        if (newState === 'INTRO') introHud.classList.remove('hidden');
+        if (newState === 'TITLE') screenTitle.classList.remove('hidden');
+        if (newState === 'FAIL') screenFail.classList.remove('hidden');
+        if (newState === 'PAUSED') screenPause.classList.remove('hidden');
+        if (newState === 'ENDING') endingHud.classList.remove('hidden');
+      }
+
+      function startNewRun(fromCheckpoint = false) {
+        const now = performance.now();
+        if (now - lastActionTimestamp < 120) return; // T02-C12 중복 실행 가드
+        lastActionTimestamp = now;
+
+        if (fromCheckpoint && checkpointReached) {
+          distance = CHECKPOINT_DIST;
+        } else {
+          distance = 0;
+          elapsedTime = 0;
+          checkpointReached = false;
+        }
+        obstacles = [];
+        particles = [];
+        spawnTimer = 0;
+        shakeTimer = 0;
+        player.x = 140;
+        player.y = H / 2;
+        player.targetX = 140;
+        player.targetY = H / 2;
+        updateHUD();
+        setGameState('PLAYING');
+      }
+
+      function updateHUD() {
+        const pct = Math.min(100, Math.floor((distance / TOTAL_DISTANCE) * 100));
+        uiProgress.textContent = `${pct}%`;
+        uiCheckpoint.textContent = checkpointReached ? '도달 완료 (50%)' : '미도달';
+        uiCheckpoint.style.color = checkpointReached ? '#34d399' : '#38bdf8';
+        uiTime.textContent = `${elapsedTime.toFixed(1)}초`;
+      }
+
+      // ---------------------------------------------------------
+      // 4. 입력 이벤트 처리 (마우스 & 버튼 & 포커스 이탈)
+      // ---------------------------------------------------------
+      canvas.addEventListener('mousemove', (e) => {
+        const rect = canvas.getBoundingClientRect();
+        const scaleX = W / rect.width;
+        const scaleY = H / rect.height;
+        player.targetX = Math.max(24, Math.min(W - 24, (e.clientX - rect.left) * scaleX));
+        player.targetY = Math.max(24, Math.min(H - 24, (e.clientY - rect.top) * scaleY));
+      });
+
+      // 버튼 바인딩
+      document.getElementById('btn-skip-intro').addEventListener('click', () => {
+        if (gameState === 'INTRO') setGameState('TITLE');
+      });
+
+      document.getElementById('btn-start').addEventListener('click', () => {
+        startNewRun(false);
+      });
+
+      document.getElementById('btn-how').addEventListener('click', () => {
+        screenHow.classList.remove('hidden');
+      });
+
+      document.getElementById('btn-close-how').addEventListener('click', () => {
+        screenHow.classList.add('hidden');
+      });
+
+      document.getElementById('btn-retry-start').addEventListener('click', () => {
+        startNewRun(false);
+      });
+
+      btnRetryCp.addEventListener('click', () => {
+        startNewRun(true);
+      });
+
+      document.getElementById('btn-play-again').addEventListener('click', () => {
+        startNewRun(false);
+      });
+
+      document.getElementById('btn-diff').addEventListener('click', (e) => {
+        difficultyHard = !difficultyHard;
+        e.target.textContent = difficultyHard ? '난이도: 어려움 (1.35x)' : '난이도: 보통 (1.0x)';
+        e.target.classList.toggle('active', difficultyHard);
+      });
+
+      document.getElementById('btn-mute').addEventListener('click', (e) => {
+        isMuted = !isMuted;
+        e.target.textContent = isMuted ? '효과음: 꺼짐' : '효과음: 켜짐';
+        e.target.classList.toggle('active', isMuted);
+      });
+
+      document.getElementById('btn-motion').addEventListener('click', (e) => {
+        reduceMotion = !reduceMotion;
+        e.target.textContent = reduceMotion ? '움직임 줄이기: 켬' : '움직임 줄이기: 끔';
+        e.target.classList.toggle('active', reduceMotion);
+        if (reduceMotion) {
+          shakeTimer = 0;
+          particles = [];
+        }
+      });
+
+      function togglePause() {
+        if (gameState === 'PLAYING') {
+          setGameState('PAUSED');
+        } else if (gameState === 'PAUSED') {
+          setGameState('PLAYING');
+        }
+      }
+
+      document.getElementById('btn-pause').addEventListener('click', togglePause);
+      document.getElementById('btn-resume').addEventListener('click', () => {
+        if (gameState === 'PAUSED') setGameState('PLAYING');
+      });
+
+      document.getElementById('btn-reset-save').addEventListener('click', () => {
+        saveData = { ...DEFAULT_SAVE };
+        persistSaveData(saveData);
+        refreshSaveUI();
+      });
+
+      window.addEventListener('keydown', (e) => {
+        if (e.code === 'KeyP' || e.code === 'Space') {
+          if (gameState === 'PLAYING' || gameState === 'PAUSED') {
+            e.preventDefault();
+            togglePause();
+          }
+        }
+      });
+
+      // T02-C14: 포커스 이탈 시 자동 일시정지 (복귀 후 즉시 충돌/시간 점프 방지)
+      window.addEventListener('blur', () => {
+        if (gameState === 'PLAYING') {
+          setGameState('PAUSED');
+        }
+      });
+
+      // ---------------------------------------------------------
+      // 5. 장애물 생성 및 충돌 로직
+      // ---------------------------------------------------------
+      const HAZARD_TYPES = [
+        { label: '야근', color: '#ef4444', r: 18, speed: 340 },
+        { label: '결재', color: '#f97316', r: 22, speed: 280 },
+        { label: '회식', color: '#eab308', r: 15, speed: 410 }
+      ];
+
+      function spawnObstacle() {
+        const type = HAZARD_TYPES[Math.floor(Math.random() * HAZARD_TYPES.length)];
+        const mult = getSpeedMultiplier();
+        obstacles.push({
+          x: W + 30,
+          y: 35 + Math.random() * (H - 70),
+          vx: -type.speed * mult,
+          vy: (Math.random() - 0.5) * 90 * mult,
+          r: type.r,
+          color: type.color,
+          label: type.label
+        });
+      }
+
+      function addParticles(x, y, color, count) {
+        if (reduceMotion) return;
+        for (let i = 0; i < count; i++) {
+          const angle = Math.random() * Math.PI * 2;
+          const spd = 60 + Math.random() * 160;
+          particles.push({
+            x, y,
+            vx: Math.cos(angle) * spd,
+            vy: Math.sin(angle) * spd,
+            life: 0.5 + Math.random() * 0.3,
+            color
+          });
+        }
+      }
+
+      // ---------------------------------------------------------
+      // 6. 애니메이션 및 게임 화면 렌더링
+      // ---------------------------------------------------------
+      function drawIntroAnimation(t) {
+        // 사무실 배경
+        ctx.fillStyle = '#1e293b';
+        ctx.fillRect(0, 0, W, H);
+        ctx.fillStyle = '#334155';
+        ctx.fillRect(0, H - 110, W, 110);
+
+        // 창문 (밤 야근)
+        ctx.fillStyle = '#0f172a';
+        ctx.fillRect(80, 60, 220, 140);
+        ctx.fillStyle = '#fef08a';
+        ctx.beginPath();
+        ctx.arc(240, 105, 18, 0, Math.PI * 2);
+        ctx.fill();
+
+        // 상사 캐릭터 (화내는 모습)
+        const bossShake = (!reduceMotion && Math.floor(t * 16) % 2 === 0) ? 4 : 0;
+        ctx.fillStyle = '#dc2626';
+        ctx.fillRect(320 + bossShake, H - 230, 56, 120);
+        ctx.fillStyle = '#fca5a5';
+        ctx.beginPath();
+        ctx.arc(348 + bossShake, H - 255, 26, 0, Math.PI * 2);
+        ctx.fill();
+
+        // 말풍선
+        ctx.fillStyle = '#ffffff';
+        ctx.beginPath();
+        ctx.roundRect(220, 140, 320, 64, 12);
+        ctx.fill();
+        ctx.fillStyle = '#0f172a';
+        ctx.font = 'bold 18px sans-serif';
+        ctx.textAlign = 'center';
+        const line = t < 2.1 ? '“김대리! 오늘도 야근에 주말 특근이야!”' : '“서류 다 끝내기 전엔 퇴근 생각 마!”';
+        ctx.fillText(line, 380, 178);
+
+        // 주인공 (땀 흘리며 결심)
+        ctx.fillStyle = '#38bdf8';
+        ctx.fillRect(560, H - 210, 48, 100);
+        ctx.fillStyle = '#fde68a';
+        ctx.beginPath();
+        ctx.arc(584, H - 232, 22, 0, Math.PI * 2);
+        ctx.fill();
+
+        if (t > 2.2) {
+          ctx.fillStyle = '#34d399';
+          ctx.font = 'bold 20px sans-serif';
+          ctx.fillText('“더는 못 참아... 시골로 도망치자!!”', 600, 240);
+        }
+      }
+
+      function drawEndingAnimation(t) {
+        // 푸른 하늘 & 시골 언덕
+        ctx.fillStyle = '#7dd3fc';
+        ctx.fillRect(0, 0, W, H);
+
+        // 햇살
+        ctx.fillStyle = '#fde047';
+        ctx.beginPath();
+        ctx.arc(130, 100, 42, 0, Math.PI * 2);
+        ctx.fill();
+
+        // 초록 들판
+        ctx.fillStyle = '#4ade80';
+        ctx.beginPath();
+        ctx.ellipse(W / 2, H + 40, W * 0.7, 230, 0, 0, Math.PI * 2);
+        ctx.fill();
+
+        // 시골집 & 평상
+        ctx.fillStyle = '#92400e';
+        ctx.fillRect(180, H - 240, 190, 120);
+        ctx.fillStyle = '#78350f';
+        ctx.beginPath();
+        ctx.moveTo(160, H - 240);
+        ctx.lineTo(275, H - 310);
+        ctx.lineTo(390, H - 240);
+        ctx.closePath();
+        ctx.fill();
+
+        // 평상
+        ctx.fillStyle = '#b45309';
+        ctx.fillRect(450, H - 150, 180, 24);
+        ctx.fillRect(465, H - 126, 16, 40);
+        ctx.fillRect(600, H - 126, 16, 40);
+
+        // 평화롭게 누워 쉬는 주인공
+        const breathe = reduceMotion ? 0 : Math.sin(t * 3) * 3;
+        ctx.fillStyle = '#38bdf8';
+        ctx.fillRect(485, H - 172 + breathe, 95, 22);
+        ctx.fillStyle = '#fde68a';
+        ctx.beginPath();
+        ctx.arc(472, H - 165 + breathe, 16, 0, Math.PI * 2);
+        ctx.fill();
+
+        // 수박 조각
+        ctx.fillStyle = '#ef4444';
+        ctx.beginPath();
+        ctx.arc(560, H - 180, 14, 0, Math.PI);
+        ctx.fill();
+      }
+
+      function drawGameplay() {
+        const ratio = Math.min(1, distance / TOTAL_DISTANCE);
+
+        // 배경 색상 전환: 회색 도시(0%) -> 초록 시골(100%)
+        const r = Math.round(30 + ratio * 25);
+        const g = Math.round(41 + ratio * 95);
+        const b = Math.round(59 + ratio * 40);
+        ctx.fillStyle = `rgb(${r},${g},${b})`;
+        ctx.fillRect(0, 0, W, H);
+
+        // 스크롤되는 배경 그리드/나무
+        ctx.strokeStyle = 'rgba(255,255,255,0.06)';
+        ctx.lineWidth = 2;
+        const offset = (distance * 2) % 80;
+        for (let x = -offset; x < W; x += 80) {
+          ctx.beginPath();
+          ctx.moveTo(x, 0);
+          ctx.lineTo(x, H);
+          ctx.stroke();
+        }
+
+        // 50% 세이브포인트 라인 표시
+        const cpScreenX = W * 0.5 + (CHECKPOINT_DIST - distance);
+        if (cpScreenX > -60 && cpScreenX < W + 60) {
+          ctx.fillStyle = 'rgba(52, 211, 153, 0.25)';
+          ctx.fillRect(cpScreenX - 15, 0, 30, H);
+          ctx.fillStyle = '#34d399';
+          ctx.font = 'bold 15px sans-serif';
+          ctx.textAlign = 'center';
+          ctx.fillText('🚏 시골행 버스정류장 (50% 세이브포인트)', cpScreenX, 34);
+        }
+
+        // 100% 결승선 표시
+        const goalScreenX = player.x + (TOTAL_DISTANCE - distance);
+        if (goalScreenX < W + 100) {
+          ctx.fillStyle = 'rgba(250, 204, 21, 0.35)';
+          ctx.fillRect(goalScreenX, 0, 40, H);
+          ctx.fillStyle = '#fde047';
+          ctx.font = 'bold 18px sans-serif';
+          ctx.fillText('🏡 시골 마을 도착!', goalScreenX - 40, 60);
+        }
+
+        // 주인공 캐릭터
+        ctx.save();
+        ctx.fillStyle = '#38bdf8';
+        ctx.beginPath();
+        ctx.arc(player.x, player.y, player.radius, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.lineWidth = 3;
+        ctx.strokeStyle = '#ffffff';
+        ctx.stroke();
+        ctx.fillStyle = '#0f172a';
+        ctx.font = 'bold 11px sans-serif';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillText('나', player.x, player.y);
+        ctx.restore();
+
+        // 위험물 렌더링
+        for (const obs of obstacles) {
+          ctx.fillStyle = obs.color;
+          ctx.beginPath();
+          ctx.arc(obs.x, obs.y, obs.r, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.strokeStyle = '#fff';
+          ctx.lineWidth = 2;
+          ctx.stroke();
+
+          ctx.fillStyle = '#ffffff';
+          ctx.font = 'bold 11px sans-serif';
+          ctx.textAlign = 'center';
+          ctx.textBaseline = 'middle';
+          ctx.fillText(obs.label, obs.x, obs.y);
+        }
+
+        // 파티클 효과
+        for (const p of particles) {
+          ctx.fillStyle = p.color;
+          ctx.globalAlpha = Math.max(0, p.life * 1.5);
+          ctx.beginPath();
+          ctx.arc(p.x, p.y, 4, 0, Math.PI * 2);
+          ctx.fill();
+        }
+        ctx.globalAlpha = 1;
+      }
+
+      // ---------------------------------------------------------
+      // 7. 메인 루프 (10분 연속 실행 안정성 & 델타타임 클램핑)
+      // ---------------------------------------------------------
+      let lastFrameTime = performance.now();
+      let endingTimer = 0;
+
+      function gameLoop(now) {
+        // T02-C14, C16: 프레임 간격이 비정상적으로 길어질 경우 최대 0.05초로 제한
+        const dt = Math.min(0.05, Math.max(0, (now - lastFrameTime) / 1000));
+        lastFrameTime = now;
+
+        ctx.save();
+        if (shakeTimer > 0 && !reduceMotion) {
+          shakeTimer -= dt;
+          ctx.translate((Math.random() - 0.5) * 10, (Math.random() - 0.5) * 10);
+        }
+
+        if (gameState === 'INTRO') {
+          introTimer += dt;
+          drawIntroAnimation(introTimer);
+          if (introTimer >= INTRO_DURATION) {
+            setGameState('TITLE');
+          }
+        } else if (gameState === 'TITLE') {
+          drawIntroAnimation(INTRO_DURATION);
+        } else if (gameState === 'PLAYING') {
+          elapsedTime += dt;
+          distance += 220 * dt; // 전진 속도
+
+          // 마우스 위치로 부드럽게 이동
+          player.x += (player.targetX - player.x) * Math.min(1, dt * 18);
+          player.y += (player.targetY - player.y) * Math.min(1, dt * 18);
+
+          // 50% 세이브포인트 달성 확인
+          if (!checkpointReached && distance >= CHECKPOINT_DIST) {
+            checkpointReached = true;
+            playSound('checkpoint');
+            addParticles(player.x, player.y, '#34d399', 18);
+          }
+
+          // 장애물 스폰 및 이동
+          spawnTimer -= dt;
+          const spawnInterval = difficultyHard ? 0.34 : 0.46;
+          if (spawnTimer <= 0) {
+            spawnObstacle();
+            spawnTimer = spawnInterval;
+          }
+
+          for (let i = obstacles.length - 1; i >= 0; i--) {
+            const obs = obstacles[i];
+            obs.x += obs.vx * dt;
+            obs.y += obs.vy * dt;
+            if (obs.y < 25 || obs.y > H - 25) obs.vy *= -1;
+
+            // 충돌 판정
+            const dx = player.x - obs.x;
+            const dy = player.y - obs.y;
+            const dist = Math.hypot(dx, dy);
+            if (dist < player.radius + obs.r - 3) {
+              playSound('fail');
+              shakeTimer = 0.25;
+              addParticles(player.x, player.y, '#ef4444', 24);
+              btnRetryCp.classList.toggle('hidden', !checkpointReached);
+              setGameState('FAIL');
+              break;
+            }
+
+            if (obs.x < -50) {
+              obstacles.splice(i, 1);
+            }
+          }
+
+          // 파티클 갱신
+          for (let i = particles.length - 1; i >= 0; i--) {
+            const p = particles[i];
+            p.x += p.vx * dt;
+            p.y += p.vy * dt;
+            p.life -= dt;
+            if (p.life <= 0) particles.splice(i, 1);
+          }
+
+          updateHUD();
+          drawGameplay();
+
+          // 100% 탈출 성공 판정
+          if (gameState === 'PLAYING' && distance >= TOTAL_DISTANCE) {
+            playSound('clear');
+            saveData.clears += 1;
+            if (saveData.bestTime === null || elapsedTime < saveData.bestTime) {
+              saveData.bestTime = Number(elapsedTime.toFixed(1));
+            }
+            persistSaveData(saveData);
+            refreshSaveUI();
+
+            endingTimer = 0;
+            document.getElementById('ending-stats').textContent =
+              `탈출 소요 시간: ${elapsedTime.toFixed(1)}초 (난이도: ${difficultyHard ? '어려움' : '보통'})`;
+            setGameState('ENDING');
+          }
+        } else if (gameState === 'PAUSED' || gameState === 'FAIL') {
+          drawGameplay();
+        } else if (gameState === 'ENDING') {
+          endingTimer += dt;
+          drawEndingAnimation(endingTimer);
+        }
+
+        ctx.restore();
+        requestAnimationFrame(gameLoop);
+      }
+
+      setGameState('INTRO');
+      requestAnimationFrame(gameLoop);
+    })();
+  </script>
+</body>
+</html>
