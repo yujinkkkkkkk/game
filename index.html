@@ -33,7 +33,6 @@
       padding: 10px 16px;
       gap: 8px;
     }
-    /* 상단 상태 및 옵션 바 */
     #top-bar {
       display: flex;
       flex-wrap: wrap;
@@ -103,7 +102,6 @@
     button.danger:hover {
       background: #f43f5e;
     }
-    /* 메인 게임 스테이지 */
     #stage-wrapper {
       position: relative;
       flex: 1;
@@ -124,7 +122,6 @@
     canvas.playing-cursor {
       cursor: none;
     }
-    /* 오버레이 공통 */
     .overlay {
       position: absolute;
       inset: 0;
@@ -153,7 +150,7 @@
       font-size: 14.5px;
       line-height: 1.6;
       color: #cbd5e1;
-      max-width: 600px;
+      max-width: 620px;
     }
     .btn-row {
       display: flex;
@@ -167,7 +164,7 @@
       border-radius: 10px;
       padding: 16px 22px;
       text-align: left;
-      max-width: 640px;
+      max-width: 650px;
       font-size: 13.5px;
       line-height: 1.65;
     }
@@ -175,7 +172,6 @@
       margin-left: 18px;
       margin-bottom: 5px;
     }
-    /* 하단 상시 규칙 바 */
     #bottom-rule-bar {
       background: #1e293b;
       border: 1px solid #334155;
@@ -205,7 +201,7 @@
         <div class="badge">최고기록: <span id="ui-best">-</span></div>
       </div>
       <div class="control-group">
-        <button id="btn-diff" title="단일 난이도 변수(감시자·위험요소 속도) 전환">난이도: 보통 (1.0x)</button>
+        <button id="btn-diff" title="단일 난이도 변수(감시자·파동 속도) 전환">난이도: 보통 (1.0x)</button>
         <button id="btn-mute">효과음: 켜짐</button>
         <button id="btn-motion">움직임 줄이기: 끔</button>
         <button id="btn-pause">일시정지 (P)</button>
@@ -216,15 +212,15 @@
     <div id="stage-wrapper">
       <canvas id="gameCanvas" width="960" height="540"></canvas>
 
-      <!-- 인트로 건너뛰기 HUD -->
+      <!-- 인트로 건너뛰기 버튼 -->
       <div id="intro-hud" class="hidden" style="position:absolute; bottom:16px; right:16px; z-index:5;">
         <button id="btn-skip-intro">애니메이션 건너뛰기 ▶</button>
       </div>
 
-      <!-- 타이틀 화면 (애니메이션 종료 후 표시) -->
+      <!-- 타이틀 화면 -->
       <div id="screen-title" class="overlay hidden">
         <h1>🏃 퇴근 런: 6단계 시골행 대탈출</h1>
-        <p>회사 사무실에서 출발해 지하철과 역 앞 골목을 뚫고<br>평화로운 시골집 대문까지 들키지 않고 무사히 귀가하세요!</p>
+        <p>야근 지옥 회사에서 탈출해 지하철과 역 앞 골목을 뚫고<br>평화로운 시골집 대문까지 들키지 않고 무사히 귀가하세요!</p>
         <div class="btn-row">
           <button id="btn-start" class="primary">게임 시작</button>
           <button id="btn-how">게임 방법</button>
@@ -240,11 +236,11 @@
         <h1>📖 게임 방법 및 스테이지 안내</h1>
         <div class="guide-box">
           <ul>
-            <li><strong>조작 방법:</strong> 맵 안의 <strong>[START]</strong> 지점에 마우스를 올린 뒤 커서를 움직이면 캐릭터가 딜레이 없이 즉시 따라옵니다. (벽이나 장애물에 닿지 않도록 주의하세요!)</li>
-            <li><strong>성공 조건:</strong> 총 <strong>6단계 맵</strong>의 모든 <strong>[EXIT]</strong> 출구를 통과해 시골집에 도착하면 탈출에 성공합니다.</li>
-            <li><strong>실패 조건:</strong> 책상·벽·함정 등 <strong>장애물에 닿거나</strong>, 부장님·보안원·빌런·할머니의 <strong>붉은 시선 범위 및 소음 파동</strong>에 닿으면 즉시 실패합니다.</li>
-            <li><strong>세이브포인트 (3단계 클리어):</strong> 3단계(지하철) 출구에서 <strong>교통카드를 태그('삑!')</strong>하면 자동 저장되어, 4~6단계에서 실패 시 4단계부터 재시작할 수 있습니다.</li>
-            <li><strong>6단계 구성:</strong> ①회사 사무실 → ②회사 로비 → ③퇴근길 지하철(세이브) → ④지하철 대합실 미로 → ⑤역 앞 한적한 거리 → ⑥시골 집 앞 골목</li>
+            <li><strong>안전 출발 방식:</strong> 각 단계 시작 시 캐릭터는 <strong>안전 구역(START)</strong>에서 대기합니다. <strong>마우스 커서를 캐릭터 위로 가져가면</strong> 즉시 조종이 시작됩니다.</li>
+            <li><strong>성공 조건:</strong> 1단계부터 6단계까지 모든 통로를 통과해 최종 <strong>시골집 대문(GOAL)</strong>에 들어가면 성공합니다.</li>
+            <li><strong>실패 조건:</strong> 벽·책상·함정 등 <strong>장애물에 닿거나</strong>, 감시자의 <strong>붉은 부채꼴 시선 및 소음 파동</strong>에 닿으면 즉시 실패합니다.</li>
+            <li><strong>세이브포인트 (3단계 클리어):</strong> 3단계(퇴근길 지하철) 출구에서 <strong>교통카드를 태그('삑!')</strong>하면 자동 저장되어, 이후 실패 시 4단계부터 재시작할 수 있습니다.</li>
+            <li><strong>난이도 상승 구성:</strong> ①회사 사무실 → ②회사 로비 → ③지하철(세이브) → ④지하철 대합실 미로 → ⑤역 앞 밤거리 → ⑥시골 집 앞 골목</li>
           </ul>
         </div>
         <button id="btn-close-how" class="primary">닫기</button>
@@ -263,14 +259,14 @@
       <!-- 일시정지 화면 -->
       <div id="screen-pause" class="overlay hidden">
         <h1>⏸ 일시정지</h1>
-        <p>게임이 일시정지되었습니다. 계속하기를 누르면 멈춘 시점부터 이어집니다.</p>
+        <p>창 전환 또는 일시정지 버튼으로 게임이 멈췄습니다. 계속하기를 누르면 이어집니다.</p>
         <button id="btn-resume" class="primary">계속하기</button>
       </div>
 
       <!-- 엔딩 애니메이션 후 재시작 오버레이 -->
-      <div id="ending-hud" class="overlay hidden" style="background: rgba(9, 13, 22, 0.35); justify-content: flex-end; padding-bottom: 22px;">
+      <div id="ending-hud" class="overlay hidden" style="background: rgba(9, 13, 22, 0.25); justify-content: flex-end; padding-bottom: 18px;">
         <div style="background: rgba(15, 23, 42, 0.92); padding: 14px 26px; border-radius: 12px; border: 1px solid #34d399;">
-          <h1 style="color:#34d399; font-size:22px; margin-bottom:4px;">🌿 시골집 귀가 성공! 평화로운 휴식 중...</h1>
+          <h1 style="color:#34d399; font-size:21px; margin-bottom:4px;">🌿 시골집 귀가 성공! 평화로운 휴식 중...</h1>
           <p id="ending-stats" style="margin-bottom:10px; font-size:13.5px;">클리어 시간: 0.0초</p>
           <button id="btn-play-again" class="primary">1단계부터 다시 탈출하기</button>
         </div>
@@ -279,8 +275,8 @@
 
     <!-- 하단 상시 노출 규칙 & 조작 안내 -->
     <div id="bottom-rule-bar">
-      <span><strong>[조작]</strong> 마우스 커서 이동으로 캐릭터 즉각 조종 / P키 일시정지</span>
-      <span><strong>[규칙]</strong> 장애물·시선·파동 피해 6단계 완주 시 성공 (3단계 카드 태그 시 세이브포인트)</span>
+      <span><strong>[조작]</strong> START 원에 마우스를 대면 출발 / 커서 이동으로 즉각 조종 / P키 일시정지</span>
+      <span><strong>[규칙]</strong> 통로를 따라 장애물·시선·파동 피해 6단계 완주 시 성공 (3단계 카드 태그 시 세이브)</span>
     </div>
   </div>
 
@@ -312,7 +308,7 @@
       // ---------------------------------------------------------
       // 1. 저장 데이터 관리 및 손상 복구 (T02-C22 ~ T02-C25)
       // ---------------------------------------------------------
-      const STORAGE_KEY = 'rural_escape_6stage_v1';
+      const STORAGE_KEY = 'rural_escape_6stage_v2';
       const DEFAULT_SAVE = { bestTime: null, clears: 0 };
 
       function loadSaveData() {
@@ -365,7 +361,15 @@
           gain.connect(audioCtx.destination);
           const now = audioCtx.currentTime;
 
-          if (type === 'stage') {
+          if (type === 'start') {
+            osc.type = 'sine';
+            osc.frequency.setValueAtTime(440, now);
+            osc.frequency.setValueAtTime(554.37, now + 0.06);
+            gain.gain.setValueAtTime(0.08, now);
+            gain.gain.exponentialRampToValueAtTime(0.001, now + 0.16);
+            osc.start(now);
+            osc.stop(now + 0.16);
+          } else if (type === 'stage') {
             osc.type = 'sine';
             osc.frequency.setValueAtTime(587.33, now);
             osc.frequency.setValueAtTime(880, now + 0.08);
@@ -374,7 +378,6 @@
             osc.start(now);
             osc.stop(now + 0.22);
           } else if (type === 'beep') {
-            // 교통카드 태그 소리 ("삑!")
             osc.type = 'square';
             osc.frequency.setValueAtTime(1046.5, now);
             osc.frequency.setValueAtTime(1318.5, now + 0.09);
@@ -405,83 +408,76 @@
       }
 
       // ---------------------------------------------------------
-      // 3. 6단계 정적(Static) 맵 데이터 설계
+      // 3. 6단계 정적(Static) 맵 설계
+      // - 모든 맵은 직행 꼼수를 막는 구불구불한 강제 경로(S자/ㄷ자/지그재그) 구조
+      // - START 지점은 어떠한 시선/파동도 닿지 않는 절대 안전 구역
       // ---------------------------------------------------------
-      // 각 맵은 고정된 평면도이며 오직 플레이어만 마우스로 자유롭게 이동함
       const STAGES = [
-        // Stage 1: 회사 사무실 (책상 파티션 + 팀장·부장님의 규칙적 회전 시선)
+        // Stage 1 (입문): 회사 사무실 - 넓은 S자 통로, 느린 시선 2개
         {
           id: 1,
-          name: '1단계: 회사 사무실',
-          subtitle: '책상 칸막이와 팀장·부장님의 시선을 피해 엘리베이터로 이동하세요!',
+          name: '1단계 [쉬움]: 회사 사무실',
+          subtitle: '책상 파티션 사이를 지나 팀장과 부장님의 느린 시선을 피해 엘리베이터로 가세요!',
           bgColor: '#1e293b',
           gridColor: 'rgba(148, 163, 184, 0.08)',
-          start: { x: 75, y: 270 },
-          goal: { x: 850, y: 230, w: 65, h: 80, label: 'EXIT\n엘리베이터' },
+          start: { x: 80, y: 95 },
+          goal: { x: 845, y: 410, w: 68, h: 82, label: 'EXIT\n엘리베이터' },
           walls: [
-            // 상하좌우 외벽
             { x: 0, y: 0, w: 960, h: 24, type: 'wall', label: '' },
             { x: 0, y: 516, w: 960, h: 24, type: 'wall', label: '' },
             { x: 0, y: 0, w: 24, h: 540, type: 'wall', label: '' },
             { x: 936, y: 0, w: 24, h: 540, type: 'wall', label: '' },
-            // 책상 & 파티션 장애물
-            { x: 170, y: 24, w: 34, h: 175, type: 'desk', label: '파티션' },
-            { x: 170, y: 340, w: 34, h: 176, type: 'desk', label: '파티션' },
-            { x: 340, y: 120, w: 110, h: 52, type: 'desk', label: '개발팀 책상' },
-            { x: 340, y: 368, w: 110, h: 52, type: 'desk', label: '기획팀 책상' },
-            { x: 560, y: 24, w: 34, h: 185, type: 'desk', label: '칸막이' },
-            { x: 560, y: 330, w: 34, h: 186, type: 'desk', label: '칸막이' },
-            { x: 710, y: 175, w: 70, h: 190, type: 'desk', label: '회의 테이블' }
+            // S자 강제 동선 벽 (직진 차단)
+            { x: 24, y: 185, w: 620, h: 32, type: 'desk', label: '영업팀 책상 파티션' },
+            { x: 316, y: 335, w: 620, h: 32, type: 'desk', label: '개발팀 책상 파티션' }
           ],
           watchers: [
-            { x: 395, y: 270, radius: 135, angle: 0, baseSpeed: 1.45, sweep: 0, label: '팀장' },
-            { x: 655, y: 110, radius: 145, angle: Math.PI, baseSpeed: -1.65, sweep: 0, label: '부장님' },
-            { x: 655, y: 430, radius: 145, angle: 0, baseSpeed: 1.65, sweep: 0, label: '이사님' }
+            { x: 785, y: 185, radius: 135, angle: -1.5, baseSpeed: 1.35, label: '팀장' },
+            { x: 170, y: 345, radius: 140, angle: 0.5, baseSpeed: -1.45, label: '부장님' }
           ],
           rings: []
         },
 
-        // Stage 2: 회사 로비 (로비 보안원 시선 + 전화벨 소음 파동 + 미끄럼 장애물)
+        // Stage 2 (초급): 회사 1층 로비 - ㄷ자 우회 통로 + 보안원 시선 + 전화벨 + 미끄럼
         {
           id: 2,
-          name: '2단계: 회사 1층 로비',
-          subtitle: '로비 보안원 시선, 울리는 전화벨 범위, 미끄러운 바닥을 피하세요!',
+          name: '2단계 [초급]: 회사 1층 로비',
+          subtitle: '안내 데스크를 돌아 보안원 시선, 전화벨 소음, 젖은 바닥을 피해 회전문으로 나가세요!',
           bgColor: '#172033',
           gridColor: 'rgba(56, 189, 248, 0.07)',
-          start: { x: 75, y: 90 },
-          goal: { x: 845, y: 410, w: 70, h: 80, label: 'EXIT\n회전문' },
+          start: { x: 80, y: 445 },
+          goal: { x: 845, y: 65, w: 70, h: 80, label: 'EXIT\n로비 회전문' },
           walls: [
             { x: 0, y: 0, w: 960, h: 24, type: 'wall', label: '' },
             { x: 0, y: 516, w: 960, h: 24, type: 'wall', label: '' },
             { x: 0, y: 0, w: 24, h: 540, type: 'wall', label: '' },
             { x: 936, y: 0, w: 24, h: 540, type: 'wall', label: '' },
-            // 안내 데스크 & 화분 & 미끄럼 장애물
-            { x: 200, y: 24, w: 48, h: 230, type: 'desk', label: '안내 데스크' },
-            { x: 200, y: 360, w: 68, h: 54, type: 'hazard', label: '젖은 바닥' },
-            { x: 430, y: 260, w: 48, h: 256, type: 'desk', label: '대리석 기둥' },
-            { x: 420, y: 110, w: 64, h: 54, type: 'hazard', label: '넘어짐 주의' },
-            { x: 660, y: 24, w: 48, h: 250, type: 'desk', label: '검색대' },
-            { x: 650, y: 375, w: 68, h: 54, type: 'hazard', label: '전선 뭉치' }
+            // 세로 3중 칸막이로 구불구불한 경로 강제
+            { x: 195, y: 155, w: 36, h: 361, type: 'desk', label: '안내데스크' },
+            { x: 465, y: 24, w: 36, h: 355, type: 'desk', label: '대리석벽' },
+            { x: 725, y: 155, w: 36, h: 361, type: 'desk', label: '보안검색대' },
+            // 바닥 함정
+            { x: 315, y: 265, w: 66, h: 48, type: 'hazard', label: '젖은바닥' },
+            { x: 580, y: 215, w: 66, h: 48, type: 'hazard', label: '전선뭉치' }
           ],
           watchers: [
-            { x: 325, y: 270, radius: 140, angle: -1.5, baseSpeed: 1.9, sweep: 0, label: '보안원A' },
-            { x: 560, y: 170, radius: 145, angle: 1.5, baseSpeed: -2.0, sweep: 0, label: '보안원B' },
-            { x: 785, y: 250, radius: 135, angle: Math.PI, baseSpeed: 2.1, sweep: 0, label: '경비팀장' }
+            { x: 330, y: 110, radius: 130, angle: 0.4, baseSpeed: 1.75, label: '보안원A' },
+            { x: 600, y: 410, radius: 135, angle: -1.2, baseSpeed: -1.85, label: '보안원B' }
           ],
           rings: [
-            { x: 325, y: 115, maxR: 105, period: 2.6, phase: 0, label: '☎ 전화벨!' },
-            { x: 560, y: 400, maxR: 115, period: 2.8, phase: 1.3, label: '☎ 호출벨!' }
+            { x: 330, y: 415, maxR: 92, period: 2.7, phase: 0, label: '☎ 호출벨' },
+            { x: 600, y: 105, maxR: 92, period: 2.7, phase: 1.35, label: '☎ 내선전화' }
           ]
         },
 
-        // Stage 3: 퇴근길 지하철 (불규칙하게 배회하는 지하철 빌런 + 개찰구 카드 태그 세이브포인트)
+        // Stage 3 (중급 / 세이브포인트): 퇴근길 지하철 객차 - 좌석 격벽 + 불규칙 배회 빌런
         {
           id: 3,
-          name: '3단계: 퇴근길 지하철 객차',
-          subtitle: '불규칙하게 돌아다니는 지하철 빌런을 피해 카드 찍고 하차하세요! (세이브 지점)',
+          name: '3단계 [중급]: 퇴근길 지하철 (세이브 구간)',
+          subtitle: '좌석 격벽을 지나 불규칙하게 배회하는 지하철 빌런을 피해 교통카드를 태그하세요!',
           bgColor: '#1e1b2e',
           gridColor: 'rgba(167, 139, 250, 0.08)',
-          start: { x: 75, y: 270 },
+          start: { x: 80, y: 270 },
           goal: { x: 845, y: 225, w: 72, h: 90, label: '💳 카드태그\n(세이브)' },
           isCheckpointStage: true,
           walls: [
@@ -489,153 +485,149 @@
             { x: 0, y: 516, w: 960, h: 24, type: 'wall', label: '' },
             { x: 0, y: 0, w: 24, h: 540, type: 'wall', label: '' },
             { x: 936, y: 0, w: 24, h: 540, type: 'wall', label: '' },
-            // 지하철 좌석 & 중앙 봉
-            { x: 180, y: 24, w: 210, h: 55, type: 'desk', label: '지하철 좌석' },
-            { x: 180, y: 461, w: 210, h: 55, type: 'desk', label: '지하철 좌석' },
-            { x: 520, y: 24, w: 210, h: 55, type: 'desk', label: '지하철 좌석' },
-            { x: 520, y: 461, w: 210, h: 55, type: 'desk', label: '지하철 좌석' },
-            { x: 300, y: 245, w: 34, h: 50, type: 'hazard', label: '손잡이봉' },
-            { x: 610, y: 245, w: 34, h: 50, type: 'hazard', label: '손잡이봉' }
+            // 객차 중앙 차단벽 (위 또는 아래로 반드시 우회해야 함)
+            { x: 185, y: 155, w: 42, h: 230, type: 'desk', label: '출입문 기둥' },
+            { x: 460, y: 24, w: 42, h: 175, type: 'desk', label: '노약자석' },
+            { x: 460, y: 341, w: 42, h: 175, type: 'desk', label: '일반좌석' },
+            { x: 700, y: 155, w: 42, h: 230, type: 'desk', label: '개찰구 벽' }
           ],
-          // 불규칙 배회 빌런 (웨이포인트 순환 + 회전 시야)
           watchers: [
             {
-              x: 240, y: 150, radius: 115, angle: 0, baseSpeed: 2.4, sweep: 0, label: '빌런1(폰뺏김)',
-              patrol: [{ x: 240, y: 140 }, { x: 430, y: 380 }, { x: 230, y: 390 }, { x: 440, y: 150 }],
+              x: 335, y: 120, radius: 115, angle: 0, baseSpeed: 2.2, label: '빌런1(폰뺏김)',
+              patrol: [{ x: 335, y: 100 }, { x: 335, y: 440 }, { x: 265, y: 440 }, { x: 265, y: 100 }],
+              moveSpeed: 130
+            },
+            {
+              x: 600, y: 420, radius: 120, angle: Math.PI, baseSpeed: -2.4, label: '빌런2(고성방가)',
+              patrol: [{ x: 600, y: 435 }, { x: 600, y: 105 }, { x: 545, y: 270 }],
+              moveSpeed: 145
+            },
+            {
+              x: 790, y: 110, radius: 105, angle: Math.PI, baseSpeed: 2.5, label: '빌런3(문막기)',
+              patrol: [{ x: 790, y: 95 }, { x: 790, y: 445 }],
               moveSpeed: 135
-            },
-            {
-              x: 680, y: 380, radius: 120, angle: Math.PI, baseSpeed: -2.6, sweep: 0, label: '빌런2(폰뺏김)',
-              patrol: [{ x: 680, y: 390 }, { x: 490, y: 145 }, { x: 710, y: 145 }, { x: 500, y: 390 }],
-              moveSpeed: 150
-            },
-            {
-              x: 775, y: 270, radius: 105, angle: Math.PI, baseSpeed: 2.8, sweep: 0, label: '빌런3(문막기)',
-              patrol: [{ x: 775, y: 140 }, { x: 775, y: 400 }],
-              moveSpeed: 140
             }
           ],
           rings: []
         },
 
-        // Stage 4: 지하철 대합실 미로 (복잡한 미로형 통로 + 역무원 감시)
+        // Stage 4 (중상급): 지하철 대합실 미로 - 정교한 미로 통로 + 역무원 감시 + 안내방송
         {
           id: 4,
-          name: '4단계: 지하철 대합실 미로',
-          subtitle: '얽히고설킨 환승 통로 미로와 역무원의 시선을 뚫고 지상 출구로 나가세요!',
+          name: '4단계 [중상급]: 지하철 대합실 미로',
+          subtitle: '얽히고설킨 환승 대합실 미로 속에서 역무원 시선과 방송 파동을 피해 지상 출구로 가세요!',
           bgColor: '#16222f',
           gridColor: 'rgba(45, 212, 191, 0.08)',
-          start: { x: 68, y: 68 },
+          start: { x: 72, y: 72 },
           goal: { x: 855, y: 435, w: 65, h: 65, label: 'EXIT\n지상출구' },
           walls: [
             { x: 0, y: 0, w: 960, h: 24, type: 'wall', label: '' },
             { x: 0, y: 516, w: 960, h: 24, type: 'wall', label: '' },
             { x: 0, y: 0, w: 24, h: 540, type: 'wall', label: '' },
             { x: 936, y: 0, w: 24, h: 540, type: 'wall', label: '' },
-            // 미로 벽 구조
-            { x: 140, y: 24, w: 28, h: 350, type: 'wall', label: '' },
-            { x: 140, y: 350, w: 180, h: 28, type: 'wall', label: '' },
-            { x: 292, y: 130, w: 28, h: 248, type: 'wall', label: '' },
-            { x: 292, y: 130, w: 230, h: 28, type: 'wall', label: '' },
-            { x: 494, y: 130, w: 28, h: 270, type: 'wall', label: '' },
-            { x: 390, y: 372, w: 132, h: 28, type: 'wall', label: '' },
-            { x: 640, y: 24, w: 28, h: 340, type: 'wall', label: '' },
-            { x: 640, y: 340, w: 165, h: 28, type: 'wall', label: '' },
-            { x: 785, y: 140, w: 28, h: 228, type: 'wall', label: '' }
+            // 미로 벽
+            { x: 145, y: 24, w: 28, h: 360, type: 'wall', label: '' },
+            { x: 145, y: 360, w: 185, h: 28, type: 'wall', label: '' },
+            { x: 302, y: 135, w: 28, h: 253, type: 'wall', label: '' },
+            { x: 302, y: 135, w: 235, h: 28, type: 'wall', label: '' },
+            { x: 509, y: 135, w: 28, h: 270, type: 'wall', label: '' },
+            { x: 405, y: 377, w: 132, h: 28, type: 'wall', label: '' },
+            { x: 650, y: 24, w: 28, h: 345, type: 'wall', label: '' },
+            { x: 650, y: 345, w: 160, h: 28, type: 'wall', label: '' },
+            { x: 785, y: 145, w: 28, h: 228, type: 'wall', label: '' }
           ],
           watchers: [
-            { x: 225, y: 230, radius: 105, angle: 0, baseSpeed: 2.3, sweep: 0, label: '역무원A' },
-            { x: 405, y: 260, radius: 115, angle: Math.PI, baseSpeed: -2.4, sweep: 0, label: '역무원B' },
-            { x: 715, y: 220, radius: 110, angle: 1.2, baseSpeed: 2.5, sweep: 0, label: '안내원' }
+            { x: 235, y: 240, radius: 105, angle: 0, baseSpeed: 2.35, label: '역무원A' },
+            { x: 415, y: 265, radius: 112, angle: Math.PI, baseSpeed: -2.45, label: '역무원B' },
+            { x: 720, y: 225, radius: 108, angle: 1.2, baseSpeed: 2.55, label: '공익요원' }
           ],
           rings: [
-            { x: 580, y: 455, maxR: 85, period: 2.3, phase: 0.5, label: '📢 안내방송' }
+            { x: 590, y: 458, maxR: 85, period: 2.2, phase: 0.4, label: '📢 안내방송' }
           ]
         },
 
-        // Stage 5: 역 앞 한적한 밤거리 (배회하는 소매치기 + 공사 맨홀 + 가로등 경보)
+        // Stage 5 (상급): 역 앞 한적한 밤거리 - 4중 골목 블록 + 소매치기 순찰 + 맨홀 함정
         {
           id: 5,
-          name: '5단계: 역 앞 한적한 밤거리',
-          subtitle: '골목을 배회하는 소매치기와 공사장 맨홀을 피해 시외버스 정류장으로 가세요!',
+          name: '5단계 [상급]: 역 앞 한적한 밤거리',
+          subtitle: '건물 사잇길을 배회하는 소매치기와 공사장 맨홀을 피해 시외버스 승강장으로 가세요!',
           bgColor: '#131722',
           gridColor: 'rgba(250, 204, 21, 0.06)',
-          start: { x: 75, y: 455 },
+          start: { x: 80, y: 445 },
           goal: { x: 845, y: 60, w: 72, h: 75, label: 'EXIT\n시외버스' },
           walls: [
             { x: 0, y: 0, w: 960, h: 24, type: 'wall', label: '' },
             { x: 0, y: 516, w: 960, h: 24, type: 'wall', label: '' },
             { x: 0, y: 0, w: 24, h: 540, type: 'wall', label: '' },
             { x: 936, y: 0, w: 24, h: 540, type: 'wall', label: '' },
-            // 건물 블록 & 공사 맨홀
-            { x: 185, y: 190, w: 140, h: 160, type: 'desk', label: '편의점 건물' },
-            { x: 440, y: 24, w: 120, h: 170, type: 'desk', label: '상가 건물' },
-            { x: 440, y: 345, w: 120, h: 171, type: 'desk', label: '주차타워' },
-            { x: 675, y: 190, w: 120, h: 160, type: 'desk', label: '약국 건물' },
-            { x: 355, y: 245, w: 54, h: 54, type: 'hazard', label: '공사 맨홀' },
-            { x: 590, y: 245, w: 54, h: 54, type: 'hazard', label: '포트홀' }
+            // 엇갈린 골목 건물 배치 (직진 불가)
+            { x: 24, y: 315, w: 420, h: 34, type: 'desk', label: '편의점·상가 담장' },
+            { x: 230, y: 165, w: 706, h: 34, type: 'desk', label: '오피스텔 주차벽' },
+            { x: 575, y: 315, w: 361, h: 34, type: 'desk', label: '약국·은행 건물' },
+            // 골목 함정
+            { x: 350, y: 232, w: 54, h: 48, type: 'hazard', label: '공사맨홀' },
+            { x: 645, y: 232, w: 54, h: 48, type: 'hazard', label: '포트홀' }
           ],
           watchers: [
             {
-              x: 110, y: 110, radius: 125, angle: 0, baseSpeed: 2.7, sweep: 0, label: '소매치기1',
-              patrol: [{ x: 105, y: 105 }, { x: 375, y: 105 }, { x: 375, y: 160 }, { x: 105, y: 160 }],
-              moveSpeed: 155
-            },
-            {
-              x: 615, y: 420, radius: 130, angle: Math.PI, baseSpeed: -2.8, sweep: 0, label: '소매치기2',
-              patrol: [{ x: 615, y: 430 }, { x: 865, y: 430 }, { x: 865, y: 200 }, { x: 615, y: 430 }],
+              x: 505, y: 430, radius: 125, angle: -1.5, baseSpeed: 2.6, label: '소매치기1',
+              patrol: [{ x: 320, y: 430 }, { x: 820, y: 430 }],
               moveSpeed: 165
             },
             {
-              x: 735, y: 105, radius: 120, angle: Math.PI, baseSpeed: 2.9, sweep: 0, label: '소매치기3',
-              patrol: [{ x: 615, y: 105 }, { x: 785, y: 105 }],
-              moveSpeed: 150
+              x: 130, y: 255, radius: 115, angle: 0, baseSpeed: -2.7, label: '소매치기2',
+              patrol: [{ x: 110, y: 255 }, { x: 840, y: 255 }],
+              moveSpeed: 185
+            },
+            {
+              x: 450, y: 95, radius: 120, angle: Math.PI, baseSpeed: 2.8, label: '소매치기3',
+              patrol: [{ x: 120, y: 95 }, { x: 740, y: 95 }],
+              moveSpeed: 175
             }
           ],
           rings: [
-            { x: 255, y: 435, maxR: 95, period: 2.2, phase: 0, label: '🚨 골목 경보' }
+            { x: 495, y: 332, maxR: 78, period: 2.1, phase: 0, label: '🚨 골목경보' }
           ]
         },
 
-        // Stage 6: 시골 집 앞 골목 (잔소리하는 이웃집 할머니의 2중 시선 + 농기구 장애물)
+        // Stage 6 (최종 보스): 시골 집 앞 골목 - 좁은 돌담 지그재그 + 이웃 할머니 4인 레이더 + 잔소리 파동
         {
           id: 6,
-          name: '6단계: 시골 집 앞 마지막 골목',
-          subtitle: '잔소리하는 이웃집 할머니들의 레이더 시선과 농기구를 피해 대문으로 들어가세요!',
+          name: '6단계 [최종]: 시골 집 앞 마지막 골목',
+          subtitle: '잔소리하는 이웃집 할머니 4명의 레이더와 농기구를 피해 우리집 대문으로 들어가세요!',
           bgColor: '#162a21',
           gridColor: 'rgba(74, 222, 128, 0.08)',
-          start: { x: 75, y: 270 },
+          start: { x: 80, y: 270 },
           goal: { x: 845, y: 225, w: 72, h: 90, label: '🏡 우리집\n대문(GOAL)' },
           walls: [
             { x: 0, y: 0, w: 960, h: 24, type: 'wall', label: '' },
             { x: 0, y: 516, w: 960, h: 24, type: 'wall', label: '' },
             { x: 0, y: 0, w: 24, h: 540, type: 'wall', label: '' },
             { x: 936, y: 0, w: 24, h: 540, type: 'wall', label: '' },
-            // 시골 돌담 & 장독대 & 경운기
-            { x: 210, y: 24, w: 40, h: 170, type: 'desk', label: '돌담장' },
-            { x: 210, y: 346, w: 40, h: 170, type: 'desk', label: '돌담장' },
-            { x: 375, y: 225, w: 85, h: 90, type: 'hazard', label: '장독대' },
-            { x: 560, y: 24, w: 45, h: 165, type: 'desk', label: '비닐하우스' },
-            { x: 560, y: 351, w: 45, h: 165, type: 'desk', label: '경운기' },
-            { x: 705, y: 230, w: 58, h: 80, type: 'hazard', label: '고추 말리기' }
+            // 3단 시골 돌담 격벽 (위 -> 아래 -> 위 -> 중앙 지그재그)
+            { x: 205, y: 150, w: 38, h: 366, type: 'desk', label: '마을 돌담' },
+            { x: 465, y: 24, w: 38, h: 366, type: 'desk', label: '비닐하우스' },
+            { x: 705, y: 150, w: 38, h: 366, type: 'desk', label: '경운기 주차' },
+            // 골목길 장애물
+            { x: 325, y: 245, w: 68, h: 56, type: 'hazard', label: '장독대' },
+            { x: 580, y: 245, w: 68, h: 56, type: 'hazard', label: '고추말리기' }
           ],
           watchers: [
-            { x: 315, y: 120, radius: 145, angle: 0.5, baseSpeed: 2.5, sweep: 0, label: '이웃할머니1' },
-            { x: 315, y: 420, radius: 145, angle: -0.5, baseSpeed: -2.5, sweep: 0, label: '이웃할머니2' },
-            { x: 645, y: 130, radius: 140, angle: Math.PI, baseSpeed: 2.8, sweep: 0, label: '통장할머니' },
-            { x: 645, y: 410, radius: 140, angle: Math.PI, baseSpeed: -2.8, sweep: 0, label: '부녀회장님' }
+            { x: 345, y: 105, radius: 135, angle: 0.5, baseSpeed: 2.75, label: '이웃할머니1' },
+            { x: 345, y: 425, radius: 135, angle: -0.5, baseSpeed: -2.75, label: '이웃할머니2' },
+            { x: 605, y: 105, radius: 135, angle: Math.PI, baseSpeed: 2.9, label: '통장할머니' },
+            { x: 605, y: 425, radius: 135, angle: Math.PI, baseSpeed: -2.9, label: '부녀회장님' }
           ],
           rings: [
-            { x: 495, y: 115, maxR: 95, period: 2.1, phase: 0, label: '💬 “어디가니~”' },
-            { x: 495, y: 425, maxR: 95, period: 2.1, phase: 1.05, label: '💬 “밥먹었니~”' }
+            { x: 358, y: 365, maxR: 82, period: 2.0, phase: 0, label: '💬 “어디가니~”' },
+            { x: 614, y: 165, maxR: 82, period: 2.0, phase: 1.0, label: '💬 “결혼언제니~”' }
           ]
         }
       ];
 
       // ---------------------------------------------------------
-      // 4. 게임 상태 및 난이도 변수 (단일 변수 변경 원칙 준수)
+      // 4. 게임 상태 및 난이도 변수
       // ---------------------------------------------------------
-      // 변경 가능한 단일 난이도 변수: speedMultiplier (보통 1.0 vs 어려움 1.35)
       let difficultyHard = false;
       function getSpeedMultiplier() {
         return difficultyHard ? 1.35 : 1.0;
@@ -644,27 +636,28 @@
       let gameState = 'LOADING'; // LOADING, INTRO, TITLE, PLAYING, PAUSED, FAIL, ENDING
       let loadProgress = 0;
       let introTimer = 0;
-      const INTRO_DURATION = 5.6;
+      const INTRO_DURATION = 6.2;
       let endingTimer = 0;
 
       // 현재 판 상태
       let currentStageIdx = 0;
-      let checkpointUnlocked = false; // 3단계 클리어(카드 태그) 여부
+      let checkpointUnlocked = false;
       let elapsedTime = 0;
       let stageBannerTimer = 0;
       let lastActionTimestamp = 0;
 
-      // 활성 스테이지 동적 복사본
+      // 안전 출발 대기 플래그 (마우스를 START 원 위에 올릴 때까지 대기)
+      let waitingForStartHover = true;
+
       let activeStage = null;
       let activeWatchers = [];
       let activeRings = [];
       let ringClock = 0;
 
       const player = {
-        x: 75,
-        y: 270,
-        radius: 12,
-        initialized: false
+        x: 80,
+        y: 95,
+        radius: 12
       };
 
       function hideAllOverlays() {
@@ -684,7 +677,7 @@
           LOADING: '시스템 로딩 중',
           INTRO: '프롤로그 애니메이션',
           TITLE: '대기 (메인 화면)',
-          PLAYING: '탈출 진행 중',
+          PLAYING: waitingForStartHover ? '출발 대기 (START에 마우스)' : '탈출 진행 중',
           PAUSED: '일시정지',
           FAIL: '탈출 실패',
           ENDING: '탈출 성공 (엔딩)'
@@ -696,25 +689,28 @@
         if (newState === 'FAIL') screenFail.classList.remove('hidden');
         if (newState === 'PAUSED') screenPause.classList.remove('hidden');
         if (newState === 'ENDING') endingHud.classList.remove('hidden');
-        if (newState === 'PLAYING') canvas.classList.add('playing-cursor');
+        if (newState === 'PLAYING' && !waitingForStartHover) {
+          canvas.classList.add('playing-cursor');
+        }
       }
 
       function loadStage(idx) {
         currentStageIdx = idx;
         activeStage = STAGES[idx];
         ringClock = 0;
-        stageBannerTimer = 2.0;
+        stageBannerTimer = 2.4;
 
-        // 감시자 깊은 복사
         activeWatchers = activeStage.watchers.map((w) => ({
           ...w,
           patrolIdx: 0
         }));
         activeRings = activeStage.rings.map((r) => ({ ...r, currentR: 0 }));
 
-        // 플레이어를 시작 지점에 배치 (마우스와 동기화)
+        // 플레이어를 안전한 START 위치에 고정하고 마우스 커서가 닿을 때까지 대기
         player.x = activeStage.start.x;
         player.y = activeStage.start.y;
+        waitingForStartHover = true;
+        canvas.classList.remove('playing-cursor');
         updateHUD();
       }
 
@@ -724,11 +720,11 @@
         lastActionTimestamp = now;
 
         if (fromCheckpoint && checkpointUnlocked) {
-          loadStage(3); // 4단계(인덱스 3)부터 재시작
+          loadStage(3); // 4단계부터 재시작
         } else {
           elapsedTime = 0;
           checkpointUnlocked = false;
-          loadStage(0); // 1단계(인덱스 0)부터 시작
+          loadStage(0); // 1단계부터 시작
         }
         setGameState('PLAYING');
       }
@@ -738,19 +734,39 @@
         uiCheckpoint.textContent = checkpointUnlocked ? '완료 (3단계 카드태그)' : '미도달';
         uiCheckpoint.style.color = checkpointUnlocked ? '#34d399' : '#38bdf8';
         uiTime.textContent = `${elapsedTime.toFixed(1)}초`;
+        if (gameState === 'PLAYING') {
+          uiState.textContent = waitingForStartHover ? 'START에 마우스를 올리세요' : '탈출 진행 중';
+        }
       }
 
       // ---------------------------------------------------------
-      // 5. 마우스 즉각 반응(딜레이 0) 및 이벤트 처리
+      // 5. 마우스 입력 처리 (안전 출발 동기화 + 딜레이 0 추종)
       // ---------------------------------------------------------
       canvas.addEventListener('mousemove', (e) => {
         if (gameState !== 'PLAYING') return;
         const rect = canvas.getBoundingClientRect();
         const scaleX = W / rect.width;
         const scaleY = H / rect.height;
-        // 딜레이 없는 1:1 마우스 좌표 즉시 반영
-        player.x = Math.max(player.radius, Math.min(W - player.radius, (e.clientX - rect.left) * scaleX));
-        player.y = Math.max(player.radius, Math.min(H - player.radius, (e.clientY - rect.top) * scaleY));
+        const mx = Math.max(player.radius, Math.min(W - player.radius, (e.clientX - rect.left) * scaleX));
+        const my = Math.max(player.radius, Math.min(H - player.radius, (e.clientY - rect.top) * scaleY));
+
+        if (waitingForStartHover) {
+          // 마우스 커서가 START 안전 원(반지름 34px) 안으로 들어오면 그 순간 출발!
+          const distToStart = Math.hypot(mx - activeStage.start.x, my - activeStage.start.y);
+          if (distToStart <= 34) {
+            waitingForStartHover = false;
+            canvas.classList.add('playing-cursor');
+            playSound('start');
+            player.x = mx;
+            player.y = my;
+            updateHUD();
+          }
+          return;
+        }
+
+        // 출발 이후에는 마우스 위치로 딜레이 없이 즉시 이동
+        player.x = mx;
+        player.y = my;
       });
 
       document.getElementById('btn-skip-intro').addEventListener('click', () => {
@@ -824,7 +840,6 @@
         }
       });
 
-      // 포커스 이탈 시 자동 일시정지 (T02-C14)
       window.addEventListener('blur', () => {
         if (gameState === 'PLAYING') setGameState('PAUSED');
       });
@@ -850,13 +865,11 @@
         const dx = px - watcher.x;
         const dy = py - watcher.y;
         const dist = Math.hypot(dx, dy);
-        // 감시자 본체 충돌
         if (dist < pr + 14) return true;
-        // 부채꼴 시야각(약 46도) 체크
         if (dist < watcher.radius + pr * 0.5) {
           const angleToPlayer = Math.atan2(dy, dx);
           const diff = Math.abs(normalizeAngle(angleToPlayer - watcher.angle));
-          if (diff < 0.40) return true;
+          if (diff < 0.38) return true;
         }
         return false;
       }
@@ -869,14 +882,217 @@
       }
 
       // ---------------------------------------------------------
-      // 7. 고퀄리티 로딩 / 웹툰 컷신 인트로 / 엔딩 렌더링
+      // 7. 사람 형태 일러스트 드로잉 헬퍼 (인체 비례·의상·표정·팔다리)
+      // ---------------------------------------------------------
+      function drawPersonIllustration(opts) {
+        const {
+          x, y, scale = 1,
+          hairColor = '#1e293b',
+          skinColor = '#fed7aa',
+          shirtColor = '#38bdf8',
+          pantsColor = '#1e293b',
+          tieColor = null,
+          expression = 'tired', // 'tired', 'angry', 'determined', 'happy_lie'
+          pose = 'stand', // 'stand', 'scold', 'run', 'lie'
+          animTime = 0
+        } = opts;
+
+        ctx.save();
+        ctx.translate(x, y);
+        ctx.scale(scale, scale);
+
+        if (pose === 'lie') {
+          // 평상 위에 누워서 쉬는 사람 포즈
+          const breathe = reduceMotion ? 0 : Math.sin(animTime * 2.5) * 2.5;
+
+          // 다리 (반바지 + 종아리 + 맨발)
+          ctx.fillStyle = pantsColor;
+          ctx.beginPath(); ctx.roundRect(10, -14 + breathe, 45, 24, 6); ctx.fill();
+          ctx.fillStyle = skinColor;
+          ctx.beginPath(); ctx.roundRect(52, -11 + breathe, 36, 18, 6); ctx.fill();
+          // 발
+          ctx.beginPath(); ctx.ellipse(90, -8 + breathe, 7, 11, 0.2, 0, Math.PI * 2); ctx.fill();
+
+          // 상체 (편안한 반팔 티셔츠)
+          ctx.fillStyle = shirtColor;
+          ctx.beginPath(); ctx.roundRect(-45, -18 + breathe, 60, 30, 10); ctx.fill();
+
+          // 팔베개한 팔
+          ctx.strokeStyle = skinColor;
+          ctx.lineWidth = 9;
+          ctx.lineCap = 'round';
+          ctx.beginPath();
+          ctx.moveTo(-35, -14 + breathe);
+          ctx.lineTo(-56, -26 + breathe);
+          ctx.lineTo(-68, -10 + breathe);
+          ctx.stroke();
+
+          // 머리
+          ctx.fillStyle = skinColor;
+          ctx.beginPath(); ctx.arc(-62, -6 + breathe, 20, 0, Math.PI * 2); ctx.fill();
+
+          // 머리카락
+          ctx.fillStyle = hairColor;
+          ctx.beginPath();
+          ctx.arc(-65, -8 + breathe, 20, Math.PI * 0.65, Math.PI * 1.65);
+          ctx.fill();
+
+          // 감은 웃는 눈 & 미소
+          ctx.strokeStyle = '#0f172a';
+          ctx.lineWidth = 2.4;
+          ctx.beginPath();
+          ctx.arc(-57, -11 + breathe, 4, 0.1 * Math.PI, 0.9 * Math.PI);
+          ctx.stroke();
+          ctx.beginPath();
+          ctx.arc(-54, -2 + breathe, 5, 0.1 * Math.PI, 0.85 * Math.PI);
+          ctx.stroke();
+
+          ctx.restore();
+          return;
+        }
+
+        // 서 있거나 뛰는 사람 포즈
+        const swing = (pose === 'run' && !reduceMotion) ? Math.sin(animTime * 14) * 14 : 0;
+        const armWave = (pose === 'scold' && !reduceMotion) ? Math.sin(animTime * 18) * 10 : 0;
+
+        // 다리 (왼다리, 오른다리)
+        ctx.strokeStyle = pantsColor;
+        ctx.lineWidth = 13;
+        ctx.lineCap = 'round';
+        ctx.beginPath();
+        ctx.moveTo(-9, 32);
+        ctx.lineTo(-12 - swing, 76);
+        ctx.stroke();
+        ctx.beginPath();
+        ctx.moveTo(9, 32);
+        ctx.lineTo(12 + swing, 76);
+        ctx.stroke();
+
+        // 구두
+        ctx.fillStyle = '#0f172a';
+        ctx.beginPath(); ctx.ellipse(-14 - swing, 79, 10, 5, 0, 0, Math.PI * 2); ctx.fill();
+        ctx.beginPath(); ctx.ellipse(14 + swing, 79, 10, 5, 0, 0, Math.PI * 2); ctx.fill();
+
+        // 상체 (셔츠/정장 자켓)
+        ctx.fillStyle = shirtColor;
+        ctx.beginPath();
+        ctx.roundRect(-22, -16, 44, 52, 10);
+        ctx.fill();
+
+        // 와이셔츠 V넥 & 넥타이
+        if (tieColor) {
+          ctx.fillStyle = '#ffffff';
+          ctx.beginPath();
+          ctx.moveTo(-9, -16);
+          ctx.lineTo(9, -16);
+          ctx.lineTo(0, 6);
+          ctx.closePath();
+          ctx.fill();
+
+          ctx.fillStyle = tieColor;
+          ctx.beginPath();
+          ctx.moveTo(-3, -12);
+          ctx.lineTo(3, -12);
+          ctx.lineTo(5, 16);
+          ctx.lineTo(0, 22);
+          ctx.lineTo(-5, 16);
+          ctx.closePath();
+          ctx.fill();
+        }
+
+        // 팔 (왼팔, 오른팔)
+        ctx.strokeStyle = shirtColor;
+        ctx.lineWidth = 11;
+        ctx.lineCap = 'round';
+        if (pose === 'scold') {
+          // 삿대질하는 상사 팔
+          ctx.beginPath();
+          ctx.moveTo(-20, -8);
+          ctx.lineTo(-34, 18);
+          ctx.stroke();
+          ctx.beginPath();
+          ctx.moveTo(20, -8);
+          ctx.lineTo(48, -18 + armWave);
+          ctx.stroke();
+          // 손
+          ctx.fillStyle = skinColor;
+          ctx.beginPath(); ctx.arc(51, -18 + armWave, 6, 0, Math.PI * 2); ctx.fill();
+        } else {
+          ctx.beginPath();
+          ctx.moveTo(-21, -8);
+          ctx.lineTo(-28 + swing * 0.7, 24);
+          ctx.stroke();
+          ctx.beginPath();
+          ctx.moveTo(21, -8);
+          ctx.lineTo(28 - swing * 0.7, 24);
+          ctx.stroke();
+          ctx.fillStyle = skinColor;
+          ctx.beginPath(); ctx.arc(-28 + swing * 0.7, 26, 5, 0, Math.PI * 2); ctx.fill();
+          ctx.beginPath(); ctx.arc(28 - swing * 0.7, 26, 5, 0, Math.PI * 2); ctx.fill();
+        }
+
+        // 목 & 얼굴
+        ctx.fillStyle = skinColor;
+        ctx.fillRect(-6, -24, 12, 10);
+        ctx.beginPath();
+        ctx.arc(0, -42, 21, 0, Math.PI * 2);
+        ctx.fill();
+
+        // 머리카락
+        ctx.fillStyle = hairColor;
+        ctx.beginPath();
+        ctx.arc(0, -45, 22, Math.PI * 0.95, Math.PI * 2.05);
+        ctx.lineTo(21, -38);
+        ctx.quadraticCurveTo(0, -52, -21, -38);
+        ctx.closePath();
+        ctx.fill();
+
+        // 표정 (눈썹, 눈, 입)
+        ctx.strokeStyle = '#0f172a';
+        ctx.fillStyle = '#0f172a';
+        ctx.lineWidth = 2.2;
+
+        if (expression === 'angry') {
+          // 부장님 화난 눈썹 & 고함치는 입
+          ctx.beginPath();
+          ctx.moveTo(-13, -49); ctx.lineTo(-4, -44);
+          ctx.moveTo(13, -49); ctx.lineTo(4, -44);
+          ctx.stroke();
+          ctx.beginPath(); ctx.arc(-8, -41, 2.5, 0, Math.PI * 2); ctx.fill();
+          ctx.beginPath(); ctx.arc(8, -41, 2.5, 0, Math.PI * 2); ctx.fill();
+          ctx.fillStyle = '#991b1b';
+          ctx.beginPath(); ctx.ellipse(0, -31, 7, 5, 0, 0, Math.PI * 2); ctx.fill();
+        } else if (expression === 'tired') {
+          // 지친 직장인 눈 & 다크서클
+          ctx.fillStyle = 'rgba(71, 85, 105, 0.45)';
+          ctx.beginPath(); ctx.arc(-8, -38, 4, 0, Math.PI); ctx.fill();
+          ctx.beginPath(); ctx.arc(8, -38, 4, 0, Math.PI); ctx.fill();
+          ctx.fillStyle = '#0f172a';
+          ctx.beginPath(); ctx.arc(-8, -41, 2.3, 0, Math.PI * 2); ctx.fill();
+          ctx.beginPath(); ctx.arc(8, -41, 2.3, 0, Math.PI * 2); ctx.fill();
+          ctx.beginPath(); ctx.moveTo(-6, -31); ctx.lineTo(6, -32); ctx.stroke();
+        } else if (expression === 'determined') {
+          // 비장하게 결심한 눈빛
+          ctx.beginPath();
+          ctx.moveTo(-13, -46); ctx.lineTo(-4, -44);
+          ctx.moveTo(13, -46); ctx.lineTo(4, -44);
+          ctx.stroke();
+          ctx.beginPath(); ctx.arc(-8, -41, 2.8, 0, Math.PI * 2); ctx.fill();
+          ctx.beginPath(); ctx.arc(8, -41, 2.8, 0, Math.PI * 2); ctx.fill();
+          ctx.beginPath(); ctx.arc(0, -30, 5, Math.PI, Math.PI * 2); ctx.stroke();
+        }
+
+        ctx.restore();
+      }
+
+      // ---------------------------------------------------------
+      // 8. 로딩 / 사람 일러스트 웹툰 인트로 / 시골 엔딩 렌더링
       // ---------------------------------------------------------
       function drawLoadingScreen(progress) {
         ctx.fillStyle = '#090d16';
         ctx.fillRect(0, 0, W, H);
 
-        // 배경 그리드
-        ctx.strokeStyle = 'rgba(56, 189, 248, 0.08)';
+        ctx.strokeStyle = 'rgba(56, 189, 248, 0.07)';
         for (let x = 0; x < W; x += 40) {
           ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, H); ctx.stroke();
         }
@@ -884,58 +1100,66 @@
           ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(W, y); ctx.stroke();
         }
 
+        // 로딩 화면에도 달리는 직장인 사람 일러스트 표시
+        drawPersonIllustration({
+          x: W / 2,
+          y: H / 2 - 95,
+          scale: 0.72,
+          shirtColor: '#e2e8f0',
+          pantsColor: '#1e293b',
+          tieColor: '#0284c7',
+          expression: 'determined',
+          pose: 'run',
+          animTime: progress * 0.15
+        });
+
         ctx.fillStyle = '#38bdf8';
-        ctx.font = 'bold 26px sans-serif';
+        ctx.font = 'bold 24px sans-serif';
         ctx.textAlign = 'center';
-        ctx.fillText('RURAL ESCAPE SYSTEM // 데이터 로딩 중...', W / 2, H / 2 - 48);
+        ctx.fillText('퇴근 런 : 6단계 시골행 대탈출 로딩 중...', W / 2, H / 2 - 8);
 
         ctx.fillStyle = '#94a3b8';
         ctx.font = '14px sans-serif';
-        const stepMsg = progress < 35 ? '회사 사무실 및 로비 보안망 분석 중...'
-          : progress < 70 ? '지하철 빌런 동선 및 대합실 미로 매핑 중...'
-          : '시골행 시외버스 및 할머니 레이더 동기화 완료!';
-        ctx.fillText(stepMsg, W / 2, H / 2 - 14);
+        const stepMsg = progress < 35 ? '회사 사무실과 로비 보안망 경로를 불러오는 중...'
+          : progress < 70 ? '퇴근길 지하철과 역 앞 밤거리 지도를 준비하는 중...'
+          : '시골집 대문과 할머니 레이더 설정 완료!';
+        ctx.fillText(stepMsg, W / 2, H / 2 + 20);
 
-        // 게이지 바
         const barW = 460;
-        const barH = 22;
+        const barH = 20;
         const bx = (W - barW) / 2;
-        const by = H / 2 + 12;
+        const by = H / 2 + 42;
         ctx.fillStyle = '#1e293b';
-        ctx.beginPath();
-        ctx.roundRect(bx, by, barW, barH, 11);
-        ctx.fill();
+        ctx.beginPath(); ctx.roundRect(bx, by, barW, barH, 10); ctx.fill();
 
         ctx.fillStyle = '#10b981';
         ctx.beginPath();
-        ctx.roundRect(bx + 3, by + 3, Math.max(0, (barW - 6) * (progress / 100)), barH - 6, 8);
+        ctx.roundRect(bx + 3, by + 3, Math.max(0, (barW - 6) * (progress / 100)), barH - 6, 7);
         ctx.fill();
 
         ctx.fillStyle = '#f8fafc';
         ctx.font = 'bold 13px sans-serif';
-        ctx.fillText(`${Math.floor(progress)}%`, W / 2, by + 44);
+        ctx.fillText(`${Math.floor(progress)}%`, W / 2, by + 42);
       }
 
       function drawIntroCutscene(t) {
         ctx.fillStyle = '#0f172a';
         ctx.fillRect(0, 0, W, H);
 
-        // 상단 컷신 타이틀 바
         ctx.fillStyle = '#1e293b';
-        ctx.fillRect(0, 0, W, 46);
+        ctx.fillRect(0, 0, W, 44);
         ctx.fillStyle = '#38bdf8';
         ctx.font = 'bold 16px sans-serif';
         ctx.textAlign = 'left';
-        ctx.fillText('PROLOGUE : 끝나지 않는 야근 지옥', 24, 29);
+        ctx.fillText('PROLOGUE : 야근 지옥에서 탈출을 결심한 이유', 24, 28);
 
-        // 3개의 웹툰 패널이 순차 등장
         const panels = [
-          { x: 30, y: 66, w: 285, h: 430, showAt: 0.0 },
-          { x: 337, y: 66, w: 285, h: 430, showAt: 1.5 },
-          { x: 644, y: 66, w: 285, h: 430, showAt: 3.1 }
+          { x: 28, y: 62, w: 288, h: 438, showAt: 0.0 },
+          { x: 336, y: 62, w: 288, h: 438, showAt: 1.6 },
+          { x: 644, y: 62, w: 288, h: 438, showAt: 3.3 }
         ];
 
-        // 패널 1: 밤 11시 50분 시계 & 서류 산더미
+        // 컷 1: 밤 11시 55분, 책상 앞에 지쳐 앉아 있는 김대리
         if (t >= panels[0].showAt) {
           const p = panels[0];
           ctx.fillStyle = '#1e293b';
@@ -943,71 +1167,81 @@
           ctx.lineWidth = 3;
           ctx.beginPath(); ctx.roundRect(p.x, p.y, p.w, p.h, 12); ctx.fill(); ctx.stroke();
 
-          // 야경 창문
+          // 창밖 야경 & 벽시계
           ctx.fillStyle = '#090d16';
-          ctx.fillRect(p.x + 25, p.y + 30, 235, 130);
+          ctx.fillRect(p.x + 24, p.y + 24, 240, 110);
           ctx.fillStyle = '#fde047';
-          ctx.beginPath(); ctx.arc(p.x + 210, p.y + 68, 16, 0, Math.PI * 2); ctx.fill();
-
-          // 벽시계 (23:55)
+          ctx.beginPath(); ctx.arc(p.x + 225, p.y + 56, 14, 0, Math.PI * 2); ctx.fill();
           ctx.fillStyle = '#ffffff';
-          ctx.beginPath(); ctx.arc(p.x + 85, p.y + 95, 32, 0, Math.PI * 2); ctx.fill();
+          ctx.beginPath(); ctx.arc(p.x + 70, p.y + 78, 26, 0, Math.PI * 2); ctx.fill();
           ctx.strokeStyle = '#ef4444';
-          ctx.lineWidth = 3;
-          ctx.beginPath(); ctx.moveTo(p.x + 85, p.y + 95); ctx.lineTo(p.x + 85, p.y + 70); ctx.stroke();
-          ctx.beginPath(); ctx.moveTo(p.x + 85, p.y + 95); ctx.lineTo(p.x + 70, p.y + 78); ctx.stroke();
+          ctx.lineWidth = 2.5;
+          ctx.beginPath(); ctx.moveTo(p.x + 70, p.y + 78); ctx.lineTo(p.x + 70, p.y + 58); ctx.stroke();
+          ctx.beginPath(); ctx.moveTo(p.x + 70, p.y + 78); ctx.lineTo(p.x + 58, p.y + 64); ctx.stroke();
 
-          // 책상 위 서류 폭탄
+          // 지친 직장인 일러스트
+          drawPersonIllustration({
+            x: p.x + 144,
+            y: p.y + 225,
+            scale: 1.05,
+            shirtColor: '#e2e8f0',
+            pantsColor: '#1e293b',
+            tieColor: '#0284c7',
+            expression: 'tired',
+            pose: 'stand'
+          });
+
+          // 책상 & 수북한 서류
+          ctx.fillStyle = '#475569';
+          ctx.fillRect(p.x + 30, p.y + 265, 228, 16);
           ctx.fillStyle = '#f8fafc';
-          ctx.fillRect(p.x + 40, p.y + 230, 80, 95);
-          ctx.fillRect(p.x + 150, p.y + 210, 85, 115);
-          ctx.fillStyle = '#ef4444';
-          ctx.font = 'bold 14px sans-serif';
-          ctx.textAlign = 'center';
-          ctx.fillText('긴급 결재', p.x + 80, p.y + 280);
-          ctx.fillText('수정 요청', p.x + 192, p.y + 270);
+          ctx.fillRect(p.x + 48, p.y + 225, 52, 40);
+          ctx.fillRect(p.x + 190, p.y + 218, 52, 47);
 
           ctx.fillStyle = '#cbd5e1';
           ctx.font = 'bold 15px sans-serif';
-          ctx.fillText('밤 11시 55분...', p.x + p.w / 2, p.y + 375);
-          ctx.fillText('끝나지 않는 보고서 지옥', p.x + p.w / 2, p.y + 400);
+          ctx.textAlign = 'center';
+          ctx.fillText('밤 11시 55분...', p.x + p.w / 2, p.y + 365);
+          ctx.fillText('끝나지 않는 보고서 야근', p.x + p.w / 2, p.y + 390);
         }
 
-        // 패널 2: 부장님의 호통
+        // 컷 2: 삿대질하며 주말 특근을 통보하는 부장님
         if (t >= panels[1].showAt) {
           const p = panels[1];
-          const shake = (!reduceMotion && t < 3.0) ? Math.sin(t * 45) * 4 : 0;
-          ctx.fillStyle = '#2d1622';
+          ctx.fillStyle = '#2a1622';
           ctx.strokeStyle = '#f43f5e';
           ctx.lineWidth = 3;
           ctx.beginPath(); ctx.roundRect(p.x, p.y, p.w, p.h, 12); ctx.fill(); ctx.stroke();
 
-          // 화난 부장님
-          ctx.fillStyle = '#dc2626';
-          ctx.beginPath(); ctx.arc(p.x + 142 + shake, p.y + 185, 48, 0, Math.PI * 2); ctx.fill();
-          // 찌푸린 눈썹
-          ctx.strokeStyle = '#ffffff';
-          ctx.lineWidth = 4;
-          ctx.beginPath();
-          ctx.moveTo(p.x + 115 + shake, p.y + 170); ctx.lineTo(p.x + 135 + shake, p.y + 182);
-          ctx.moveTo(p.x + 170 + shake, p.y + 170); ctx.lineTo(p.x + 150 + shake, p.y + 182);
-          ctx.stroke();
+          // 부장님 사람 일러스트 (붉은 넥타이, 배 나온 짙은 정장, 삿대질)
+          drawPersonIllustration({
+            x: p.x + 115,
+            y: p.y + 185,
+            scale: 1.15,
+            hairColor: '#64748b',
+            shirtColor: '#334155',
+            pantsColor: '#0f172a',
+            tieColor: '#ef4444',
+            expression: 'angry',
+            pose: 'scold',
+            animTime: t
+          });
 
           // 말풍선
           ctx.fillStyle = '#ffffff';
-          ctx.beginPath(); ctx.roundRect(p.x + 20, p.y + 255, 245, 78, 12); ctx.fill();
+          ctx.beginPath(); ctx.roundRect(p.x + 20, p.y + 292, 248, 76, 12); ctx.fill();
           ctx.fillStyle = '#0f172a';
-          ctx.font = 'bold 15px sans-serif';
+          ctx.font = 'bold 14.5px sans-serif';
           ctx.textAlign = 'center';
-          ctx.fillText('“김대리! 내일 새벽까지', p.x + 142, p.y + 288);
-          ctx.fillText('이거 다 해놓고 퇴근해!”', p.x + 142, p.y + 312);
+          ctx.fillText('“김대리! 내일 새벽까지', p.x + 144, p.y + 324);
+          ctx.fillText('이거 다 해놓고 주말 특근해!”', p.x + 144, p.y + 348);
 
           ctx.fillStyle = '#fda4af';
-          ctx.font = 'bold 15px sans-serif';
-          ctx.fillText('주말 특근까지 추가 확정!', p.x + p.w / 2, p.y + 390);
+          ctx.font = 'bold 14.5px sans-serif';
+          ctx.fillText('또다시 날아간 주말 휴식!', p.x + p.w / 2, p.y + 408);
         }
 
-        // 패널 3: 사표 던지고 시골로 대탈출 결심
+        // 컷 3: 가방 챙겨 시골로 달려 나가는 김대리
         if (t >= panels[2].showAt) {
           const p = panels[2];
           ctx.fillStyle = '#112a26';
@@ -1015,25 +1249,30 @@
           ctx.lineWidth = 3;
           ctx.beginPath(); ctx.roundRect(p.x, p.y, p.w, p.h, 12); ctx.fill(); ctx.stroke();
 
-          // 결심한 주인공
-          ctx.fillStyle = '#38bdf8';
-          ctx.beginPath(); ctx.arc(p.x + 142, p.y + 180, 46, 0, Math.PI * 2); ctx.fill();
-          ctx.fillStyle = '#ffffff';
-          ctx.beginPath(); ctx.arc(p.x + 126, p.y + 174, 7, 0, Math.PI * 2); ctx.fill();
-          ctx.beginPath(); ctx.arc(p.x + 158, p.y + 174, 7, 0, Math.PI * 2); ctx.fill();
+          // 힘차게 달리는 김대리 일러스트
+          drawPersonIllustration({
+            x: p.x + 144,
+            y: p.y + 185,
+            scale: 1.15,
+            shirtColor: '#38bdf8',
+            pantsColor: '#1e293b',
+            tieColor: '#facc15',
+            expression: 'determined',
+            pose: 'run',
+            animTime: t
+          });
 
-          // 사직서 & 시골행 버스표
           ctx.fillStyle = '#fef08a';
-          ctx.beginPath(); ctx.roundRect(p.x + 30, p.y + 255, 225, 78, 12); ctx.fill();
+          ctx.beginPath(); ctx.roundRect(p.x + 24, p.y + 292, 240, 76, 12); ctx.fill();
           ctx.fillStyle = '#064e3b';
-          ctx.font = 'bold 16px sans-serif';
+          ctx.font = 'bold 15px sans-serif';
           ctx.textAlign = 'center';
-          ctx.fillText('“더는 못 버틴다!!', p.x + 142, p.y + 288);
-          ctx.fillText('지금 당장 시골로 튄다!”', p.x + 142, p.y + 312);
+          ctx.fillText('“더는 못 참아!!', p.x + 144, p.y + 324);
+          ctx.fillText('지금 당장 시골로 탈출한다!”', p.x + 144, p.y + 348);
 
           ctx.fillStyle = '#6ee7b7';
-          ctx.font = 'bold 15px sans-serif';
-          ctx.fillText('6단계 대탈출 작전 개시!', p.x + p.w / 2, p.y + 390);
+          ctx.font = 'bold 14.5px sans-serif';
+          ctx.fillText('6단계 시골행 대탈출 시작!', p.x + p.w / 2, p.y + 408);
         }
       }
 
@@ -1042,20 +1281,20 @@
         ctx.fillStyle = '#7dd3fc';
         ctx.fillRect(0, 0, W, H);
 
-        // 따스한 햇살
+        // 햇살
         ctx.fillStyle = '#fde047';
         ctx.beginPath(); ctx.arc(140, 95, 44, 0, Math.PI * 2); ctx.fill();
 
-        // 구름
+        // 흘러가는 구름
         const cloudOffset = reduceMotion ? 0 : (t * 14) % 120;
-        ctx.fillStyle = 'rgba(255,255,255,0.85)';
+        ctx.fillStyle = 'rgba(255,255,255,0.88)';
         ctx.beginPath();
         ctx.arc(320 + cloudOffset, 85, 26, 0, Math.PI * 2);
         ctx.arc(350 + cloudOffset, 80, 32, 0, Math.PI * 2);
         ctx.arc(382 + cloudOffset, 86, 24, 0, Math.PI * 2);
         ctx.fill();
 
-        // 푸른 언덕 & 마당
+        // 푸른 초원 언덕
         ctx.fillStyle = '#4ade80';
         ctx.beginPath();
         ctx.ellipse(W / 2, H + 50, W * 0.75, 250, 0, 0, Math.PI * 2);
@@ -1063,50 +1302,50 @@
 
         // 시골 기와집
         ctx.fillStyle = '#fef3c7';
-        ctx.fillRect(150, H - 270, 220, 130);
+        ctx.fillRect(140, H - 285, 220, 135);
         ctx.fillStyle = '#78350f';
         ctx.beginPath();
-        ctx.moveTo(125, H - 270);
-        ctx.lineTo(260, H - 350);
-        ctx.lineTo(395, H - 270);
+        ctx.moveTo(115, H - 285);
+        ctx.lineTo(250, H - 365);
+        ctx.lineTo(385, H - 285);
         ctx.closePath();
         ctx.fill();
+        // 대문
+        ctx.fillStyle = '#92400e';
+        ctx.fillRect(225, H - 220, 50, 70);
 
         // 나무 평상
         ctx.fillStyle = '#b45309';
-        ctx.fillRect(450, H - 180, 240, 26);
-        ctx.fillRect(470, H - 154, 18, 46);
-        ctx.fillRect(652, H - 154, 18, 46);
+        ctx.fillRect(435, H - 185, 270, 26);
+        ctx.fillRect(455, H - 159, 18, 48);
+        ctx.fillRect(665, H - 159, 18, 48);
 
-        // 평상 위에서 꿀잠 자는 주인공
-        const breathe = reduceMotion ? 0 : Math.sin(t * 2.5) * 3;
-        ctx.fillStyle = '#38bdf8';
-        ctx.beginPath();
-        ctx.roundRect(495, H - 205 + breathe, 125, 26, 10);
-        ctx.fill();
-        ctx.fillStyle = '#fde68a';
-        ctx.beginPath();
-        ctx.arc(482, H - 196 + breathe, 19, 0, Math.PI * 2);
-        ctx.fill();
+        // 평상 위에서 팔베개하고 편안히 쉬는 주인공 사람 일러스트
+        drawPersonIllustration({
+          x: 560,
+          y: H - 192,
+          scale: 1.25,
+          shirtColor: '#38bdf8',
+          pantsColor: '#1e3a8a',
+          pose: 'lie',
+          animTime: t
+        });
 
-        // 수박 & 선풍기
+        // 평상 위 시원한 수박 조각
         ctx.fillStyle = '#ef4444';
-        ctx.beginPath();
-        ctx.arc(645, H - 182, 18, 0, Math.PI);
-        ctx.fill();
+        ctx.beginPath(); ctx.arc(675, H - 187, 18, 0, Math.PI); ctx.fill();
         ctx.strokeStyle = '#15803d';
         ctx.lineWidth = 4;
         ctx.stroke();
 
-        // 콧노래 음표
         ctx.fillStyle = '#0f172a';
         ctx.font = 'bold 20px sans-serif';
         ctx.textAlign = 'center';
-        ctx.fillText('♪ 야근 없는 세상 최고다~ ♫', 565, H - 245 + breathe);
+        ctx.fillText('♪ 야근 없는 시골 생활 최고다~ ♫', 565, H - 255);
       }
 
       // ---------------------------------------------------------
-      // 8. 정적(Static) 6단계 맵 렌더링
+      // 9. 정적(Static) 6단계 맵 & 사람 플레이어 렌더링
       // ---------------------------------------------------------
       function drawStage() {
         const st = activeStage;
@@ -1123,20 +1362,21 @@
           ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(W, y); ctx.stroke();
         }
 
-        // START 구역 표시
-        ctx.fillStyle = 'rgba(56, 189, 248, 0.18)';
-        ctx.strokeStyle = '#38bdf8';
-        ctx.lineWidth = 2;
+        // START 안전 구역
+        ctx.fillStyle = waitingForStartHover ? 'rgba(56, 189, 248, 0.28)' : 'rgba(56, 189, 248, 0.14)';
+        ctx.strokeStyle = waitingForStartHover ? '#facc15' : '#38bdf8';
+        ctx.lineWidth = waitingForStartHover ? 3 : 2;
         ctx.beginPath();
-        ctx.arc(st.start.x, st.start.y, 28, 0, Math.PI * 2);
+        ctx.arc(st.start.x, st.start.y, 32, 0, Math.PI * 2);
         ctx.fill();
         ctx.stroke();
-        ctx.fillStyle = '#38bdf8';
+
+        ctx.fillStyle = waitingForStartHover ? '#fef08a' : '#38bdf8';
         ctx.font = 'bold 11px sans-serif';
         ctx.textAlign = 'center';
-        ctx.fillText('START', st.start.x, st.start.y + 42);
+        ctx.fillText(waitingForStartHover ? '여기에 마우스!' : 'START', st.start.x, st.start.y + 46);
 
-        // EXIT / 세이브포인트 구역 표시
+        // EXIT / 세이브포인트 구역
         const g = st.goal;
         ctx.fillStyle = st.isCheckpointStage ? 'rgba(250, 204, 21, 0.25)' : 'rgba(16, 185, 129, 0.25)';
         ctx.strokeStyle = st.isCheckpointStage ? '#facc15' : '#10b981';
@@ -1154,7 +1394,7 @@
           ctx.fillText(line, g.x + g.w / 2, g.y + g.h / 2 - 4 + idx * 15);
         });
 
-        // 벽 & 장애물 렌더링
+        // 벽 & 장애물
         for (const w of st.walls) {
           if (w.type === 'wall') {
             ctx.fillStyle = '#334155';
@@ -1186,7 +1426,7 @@
           }
         }
 
-        // 소음/잔소리 파동 링 렌더링
+        // 소음/잔소리 파동
         for (const ring of activeRings) {
           if (ring.currentR > 5) {
             ctx.fillStyle = 'rgba(244, 63, 94, 0.14)';
@@ -1203,27 +1443,31 @@
           ctx.fillText(ring.label, ring.x, ring.y);
         }
 
-        // 감시자 및 부채꼴 시야 렌더링
+        // 감시자 및 부채꼴 시야
         for (const w of activeWatchers) {
-          // 시야 부채꼴
           const grad = ctx.createRadialGradient(w.x, w.y, 10, w.x, w.y, w.radius);
           grad.addColorStop(0, 'rgba(239, 68, 68, 0.45)');
           grad.addColorStop(1, 'rgba(239, 68, 68, 0.08)');
           ctx.fillStyle = grad;
           ctx.beginPath();
           ctx.moveTo(w.x, w.y);
-          ctx.arc(w.x, w.y, w.radius, w.angle - 0.40, w.angle + 0.40);
+          ctx.arc(w.x, w.y, w.radius, w.angle - 0.38, w.angle + 0.38);
           ctx.closePath();
           ctx.fill();
 
-          // 감시자 캐릭터 본체
+          // 감시자 미니 사람 아이콘
           ctx.fillStyle = '#ef4444';
-          ctx.beginPath();
-          ctx.arc(w.x, w.y, 15, 0, Math.PI * 2);
-          ctx.fill();
+          ctx.beginPath(); ctx.arc(w.x, w.y, 14, 0, Math.PI * 2); ctx.fill();
           ctx.strokeStyle = '#ffffff';
           ctx.lineWidth = 2;
           ctx.stroke();
+          // 머리 & 눈 방향 표시
+          ctx.fillStyle = '#fed7aa';
+          ctx.beginPath(); ctx.arc(w.x, w.y - 2, 7, 0, Math.PI * 2); ctx.fill();
+          ctx.fillStyle = '#0f172a';
+          ctx.beginPath();
+          ctx.arc(w.x + Math.cos(w.angle) * 4, w.y - 2 + Math.sin(w.angle) * 4, 2.2, 0, Math.PI * 2);
+          ctx.fill();
 
           ctx.fillStyle = '#ffffff';
           ctx.font = 'bold 11px sans-serif';
@@ -1231,43 +1475,62 @@
           ctx.fillText(w.label, w.x, w.y - 21);
         }
 
-        // 플레이어 캐릭터 (마우스 커서 위치와 1:1 즉각 동기화)
+        // 플레이어 캐릭터 (사람 미니 아바타)
+        ctx.save();
+        ctx.translate(player.x, player.y);
+        // 보호 원(히트박스 시각화)
         ctx.fillStyle = '#38bdf8';
-        ctx.beginPath();
-        ctx.arc(player.x, player.y, player.radius, 0, Math.PI * 2);
-        ctx.fill();
+        ctx.beginPath(); ctx.arc(0, 0, player.radius, 0, Math.PI * 2); ctx.fill();
         ctx.strokeStyle = '#ffffff';
-        ctx.lineWidth = 2.5;
+        ctx.lineWidth = 2;
         ctx.stroke();
+        // 사람 머리 & 상체 미니 그래픽
+        ctx.fillStyle = '#fed7aa';
+        ctx.beginPath(); ctx.arc(0, -3, 5, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = '#1e293b';
+        ctx.beginPath(); ctx.arc(0, -4.5, 5, Math.PI, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = '#0284c7';
+        ctx.beginPath(); ctx.roundRect(-6, 3, 12, 6, 3); ctx.fill();
+        ctx.restore();
 
-        ctx.fillStyle = '#0f172a';
-        ctx.font = 'bold 10px sans-serif';
-        ctx.textAlign = 'center';
-        ctx.textBaseline = 'middle';
-        ctx.fillText('나', player.x, player.y);
+        // 출발 대기 안내 문구
+        if (waitingForStartHover) {
+          ctx.fillStyle = 'rgba(15, 23, 42, 0.88)';
+          ctx.strokeStyle = '#facc15';
+          ctx.lineWidth = 2;
+          ctx.beginPath();
+          ctx.roundRect(W / 2 - 250, H / 2 - 36, 500, 72, 12);
+          ctx.fill();
+          ctx.stroke();
 
-        // 스테이지 진입 상단 안내 배너
-        if (stageBannerTimer > 0) {
+          ctx.fillStyle = '#fef08a';
+          ctx.font = 'bold 17px sans-serif';
+          ctx.textAlign = 'center';
+          ctx.fillText(`🛡 ${st.name} 준비 완료!`, W / 2, H / 2 - 6);
+          ctx.fillStyle = '#f8fafc';
+          ctx.font = '13.5px sans-serif';
+          ctx.fillText('왼쪽 [여기에 마우스!] 원 안으로 커서를 가져가면 출발합니다.', W / 2, H / 2 + 18);
+        } else if (stageBannerTimer > 0) {
           ctx.fillStyle = 'rgba(15, 23, 42, 0.85)';
           ctx.strokeStyle = '#38bdf8';
           ctx.lineWidth = 1.5;
           ctx.beginPath();
-          ctx.roundRect(W / 2 - 270, 32, 540, 52, 10);
+          ctx.roundRect(W / 2 - 280, 30, 560, 50, 10);
           ctx.fill();
           ctx.stroke();
 
           ctx.fillStyle = '#38bdf8';
-          ctx.font = 'bold 15px sans-serif';
+          ctx.font = 'bold 14.5px sans-serif';
           ctx.textAlign = 'center';
-          ctx.fillText(st.name, W / 2, 51);
+          ctx.fillText(st.name, W / 2, 48);
           ctx.fillStyle = '#e2e8f0';
-          ctx.font = '12.5px sans-serif';
-          ctx.fillText(st.subtitle, W / 2, 71);
+          ctx.font = '12px sans-serif';
+          ctx.fillText(st.subtitle, W / 2, 68);
         }
       }
 
       // ---------------------------------------------------------
-      // 9. 메인 게임 루프 (10분 연속 실행 안정성 보장)
+      // 10. 메인 게임 루프
       // ---------------------------------------------------------
       let lastFrameTime = performance.now();
 
@@ -1276,7 +1539,7 @@
         lastFrameTime = now;
 
         if (gameState === 'LOADING') {
-          loadProgress += dt * 75;
+          loadProgress += dt * 70;
           drawLoadingScreen(Math.min(100, loadProgress));
           if (loadProgress >= 100) {
             introTimer = 0;
@@ -1291,12 +1554,9 @@
         } else if (gameState === 'TITLE') {
           drawIntroCutscene(INTRO_DURATION);
         } else if (gameState === 'PLAYING') {
-          elapsedTime += dt;
-          if (stageBannerTimer > 0) stageBannerTimer -= dt;
-
           const speedMult = getSpeedMultiplier();
 
-          // 감시자 회전 및 순찰 이동 업데이트
+          // 감시자 회전 및 순찰은 배경에서 계속 움직임 (타이밍 관찰 가능)
           for (const w of activeWatchers) {
             w.angle = normalizeAngle(w.angle + w.baseSpeed * speedMult * dt);
 
@@ -1313,66 +1573,76 @@
                 w.y += (dy / dist) * moveStep;
               }
             }
+          }
+
+          ringClock += dt * speedMult;
+          for (const ring of activeRings) {
+            const cycle = ((ringClock + ring.phase) % ring.period) / ring.period;
+            ring.currentR = cycle * ring.maxR;
+          }
+
+          // 출발 대기 중이 아닐 때만 시간 증가 및 충돌/발각 판정 수행
+          if (!waitingForStartHover) {
+            elapsedTime += dt;
+            if (stageBannerTimer > 0) stageBannerTimer -= dt;
 
             // 시선 발각 체크
-            if (isPlayerInCone(player.x, player.y, player.radius, w)) {
-              triggerFail(`${w.label}에게 들켰습니다!`);
-              break;
-            }
-          }
-
-          // 소음/잔소리 파동 업데이트
-          if (gameState === 'PLAYING') {
-            ringClock += dt * speedMult;
-            for (const ring of activeRings) {
-              const cycle = ((ringClock + ring.phase) % ring.period) / ring.period;
-              ring.currentR = cycle * ring.maxR;
-              const dist = Math.hypot(player.x - ring.x, player.y - ring.y);
-              if (dist < ring.currentR + player.radius - 4) {
-                triggerFail(`${ring.label} 범위에 휘말렸습니다!`);
+            for (const w of activeWatchers) {
+              if (isPlayerInCone(player.x, player.y, player.radius, w)) {
+                triggerFail(`${w.label}에게 들켰습니다!`);
                 break;
               }
             }
-          }
 
-          // 벽 및 장애물 충돌 체크
-          if (gameState === 'PLAYING') {
-            for (const w of activeStage.walls) {
-              if (circleRectIntersect(player.x, player.y, player.radius - 2, w.x, w.y, w.w, w.h)) {
-                const obsName = w.label ? `[${w.label}]` : '벽';
-                triggerFail(`${obsName} 장애물에 부딪혔습니다!`);
-                break;
-              }
-            }
-          }
-
-          // 출구(EXIT) 도달 체크
-          if (gameState === 'PLAYING') {
-            const g = activeStage.goal;
-            if (circleRectIntersect(player.x, player.y, player.radius, g.x, g.y, g.w, g.h)) {
-              if (activeStage.isCheckpointStage) {
-                checkpointUnlocked = true;
-                playSound('beep'); // 3단계 카드 태그("삑!") 및 세이브
-              } else {
-                playSound('stage');
-              }
-
-              if (currentStageIdx + 1 < STAGES.length) {
-                loadStage(currentStageIdx + 1);
-              } else {
-                // 6단계 최종 클리어!
-                playSound('clear');
-                saveData.clears += 1;
-                if (saveData.bestTime === null || elapsedTime < saveData.bestTime) {
-                  saveData.bestTime = Number(elapsedTime.toFixed(1));
+            // 파동 체크
+            if (gameState === 'PLAYING') {
+              for (const ring of activeRings) {
+                const dist = Math.hypot(player.x - ring.x, player.y - ring.y);
+                if (dist < ring.currentR + player.radius - 4) {
+                  triggerFail(`${ring.label} 범위에 휘말렸습니다!`);
+                  break;
                 }
-                persistSaveData(saveData);
-                refreshSaveUI();
+              }
+            }
 
-                endingTimer = 0;
-                document.getElementById('ending-stats').textContent =
-                  `총 탈출 소요 시간: ${elapsedTime.toFixed(1)}초 (난이도: ${difficultyHard ? '어려움' : '보통'})`;
-                setGameState('ENDING');
+            // 벽 및 장애물 충돌 체크
+            if (gameState === 'PLAYING') {
+              for (const w of activeStage.walls) {
+                if (circleRectIntersect(player.x, player.y, player.radius - 2, w.x, w.y, w.w, w.h)) {
+                  const obsName = w.label ? `[${w.label}]` : '벽';
+                  triggerFail(`${obsName} 장애물에 부딪혔습니다!`);
+                  break;
+                }
+              }
+            }
+
+            // 출구 도달 체크
+            if (gameState === 'PLAYING') {
+              const g = activeStage.goal;
+              if (circleRectIntersect(player.x, player.y, player.radius, g.x, g.y, g.w, g.h)) {
+                if (activeStage.isCheckpointStage) {
+                  checkpointUnlocked = true;
+                  playSound('beep');
+                } else {
+                  playSound('stage');
+                }
+
+                if (currentStageIdx + 1 < STAGES.length) {
+                  loadStage(currentStageIdx + 1);
+                } else {
+                  playSound('clear');
+                  saveData.clears += 1;
+                  if (saveData.bestTime === null || elapsedTime < saveData.bestTime) {
+                    saveData.bestTime = Number(elapsedTime.toFixed(1));
+                  }
+                  persistSaveData(saveData);
+                  refreshSaveUI();
+
+                  endingTimer = 0;
+                  document.getElementById('ending-stats').textContent =
+                    `총 탈출 소요 시간: ${elapsedTime.toFixed(1)}초 (난이도: ${difficultyHard ? '어려움' : '보통'})`;
+                  setGameState('ENDING');
+                }
               }
             }
           }
