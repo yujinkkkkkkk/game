@@ -157,7 +157,6 @@
       width: 100%;
       height: 100%;
       display: block;
-      cursor: none;
     }
 
     #caught-overlay {
@@ -243,6 +242,7 @@
       <div class="modal-box">
         <h2>📋 야근 지옥 탈출 매뉴얼</h2>
         <ul>
+          <li><b>START 원에 마우스를 올리면</b> 김대리가 출발합니다!</li>
           <li><b>마우스 이동</b>으로 가방을 든 김대리를 조종하세요.</li>
           <li><b>팀장님·부장님의 빨간 시선</b>과 <b>파티션/책상</b>에 닿으면 야근 확정!</li>
           <li>상단 <b>창문 밖 아침과 밤</b>이 수없이 바뀌기 전에 엘리베이터(EXIT)로 탈출하세요.</li>
@@ -279,7 +279,6 @@
   </div>
 
   <script>
-    // GitHub Pages 상대경로 + 영문/한글 파일명 모두 자동 탐색
     const openingCandidates = [
       './opening.webp',
       './opening.png',
@@ -425,25 +424,28 @@
     const canvas = document.getElementById('game-canvas');
     const ctx = canvas.getContext('2d');
 
-    let gameState = 'OPENING';
+    // READY_ON_START: START 원에 마우스를 올릴 때까지 대기!
+    let gameState = 'OPENING'; // OPENING | READY_ON_START | PLAYING | PAUSED | CAUGHT | ENDING
     let currentStage = 1;
     const totalStages = 3;
     let elapsedTime = 0;
     let lastTimestamp = 0;
     let dayNightCycle = 0;
 
+    // 실시간 마우스 위치
+    const mouse = { x: -100, y: -100 };
+
+    // 플레이어 (김대리)
     const player = {
       x: 112,
       y: 255,
-      targetX: 112,
-      targetY: 255,
       radius: 17
     };
 
     const stages = {
       1: {
         title: '[ 1단계 : 회사 사무실 ]',
-        subtitle: '팀장과 부장님의 시선을 피해 엘리베이터로 가라!',
+        subtitle: 'START 원에 마우스를 대고 팀장·부장 시선을 피해 엘리베이터로!',
         start: { x: 112, y: 255, r: 54 },
         exit: { x: 965, y: 440, w: 96, h: 112 },
         walls: [
@@ -496,8 +498,8 @@
       },
       2: {
         title: '[ 2단계 : 복도 & 탕비실 ]',
-        subtitle: '커피 타러 나온 팀장님과 순찰 중인 부장님을 피해 계단으로!',
-        start: { x: 112, y: 460, r: 50 },
+        subtitle: 'START 원에 마우스를 대고 커피 타러 나온 팀장·부장을 피해 계단으로!',
+        start: { x: 112, y: 460, r: 54 },
         exit: { x: 965, y: 185, w: 96, h: 112 },
         walls: [
           { x: 220, y: 300, w: 220, h: 26, label: '파티션', color: '#cfd4dc' },
@@ -539,8 +541,8 @@
       },
       3: {
         title: '[ 3단계 : 1층 정문 로비 ]',
-        subtitle: '마지막 관문! 시골행 막차를 타러 정문으로 돌진하라!',
-        start: { x: 112, y: 340, r: 50 },
+        subtitle: '마지막 관문! START 원에 마우스를 대고 시골행 막차를 타러 돌진하라!',
+        start: { x: 112, y: 340, r: 54 },
         exit: { x: 965, y: 310, w: 96, h: 112 },
         walls: [
           { x: 250, y: 175, w: 32, h: 165, label: '기둥', color: '#cfd4dc' },
@@ -584,28 +586,39 @@
     document.getElementById('btn-close-howto').addEventListener('click', () => howtoModal.classList.remove('open'));
     document.getElementById('btn-retry').addEventListener('click', () => {
       caughtOverlay.classList.remove('show');
-      resetStage(currentStage);
-      gameState = 'PLAYING';
+      resetStageToReady(currentStage);
       lastTimestamp = performance.now();
     });
     document.getElementById('btn-restart').addEventListener('click', startNewGame);
 
     window.addEventListener('keydown', (e) => {
       if (e.key.toLowerCase() === 'p') {
-        if (gameState === 'PLAYING') gameState = 'PAUSED';
-        else if (gameState === 'PAUSED') {
+        if (gameState === 'PLAYING') {
+          gameState = 'PAUSED';
+        } else if (gameState === 'PAUSED') {
           gameState = 'PLAYING';
           lastTimestamp = performance.now();
         }
       }
     });
 
+    // 마우스 좌표 추적 + START 원에 마우스 두면 진행 시작!
     canvas.addEventListener('mousemove', (e) => {
       const rect = canvas.getBoundingClientRect();
       const scaleX = canvas.width / rect.width;
       const scaleY = canvas.height / rect.height;
-      player.targetX = (e.clientX - rect.left) * scaleX;
-      player.targetY = (e.clientY - rect.top) * scaleY;
+      mouse.x = (e.clientX - rect.left) * scaleX;
+      mouse.y = (e.clientY - rect.top) * scaleY;
+
+      if (gameState === 'READY_ON_START') {
+        const st = stages[currentStage];
+        const distToStart = Math.hypot(mouse.x - st.start.x, mouse.y - st.start.y);
+        if (distToStart <= st.start.r) {
+          player.x = mouse.x;
+          player.y = mouse.y;
+          gameState = 'PLAYING';
+        }
+      }
     });
 
     function showScreen(screenEl) {
@@ -617,19 +630,18 @@
       elapsedTime = 0;
       currentStage = 1;
       caughtOverlay.classList.remove('show');
-      resetStage(1);
+      resetStageToReady(1);
       showScreen(playScreen);
-      gameState = 'PLAYING';
       lastTimestamp = performance.now();
       requestAnimationFrame(gameLoop);
     }
 
-    function resetStage(stageNum) {
+    // 스테이지 진입/재시작 시 START 원 안에서 마우스를 올려두길 기다리는 상태로 설정
+    function resetStageToReady(stageNum) {
       const st = stages[stageNum];
       player.x = st.start.x;
       player.y = st.start.y;
-      player.targetX = st.start.x;
-      player.targetY = st.start.y;
+      gameState = 'READY_ON_START';
     }
 
     function lerpColor(hex1, hex2, t) {
@@ -926,14 +938,19 @@
     }
 
     function update(dt) {
+      // 창문 밖 아침/밤 루프와 상사 시선 회전은 READY_ON_START 상태에서도 계속 움직임!
+      if (gameState === 'READY_ON_START' || gameState === 'PLAYING') {
+        dayNightCycle = (dayNightCycle + dt / 12) % 1;
+      }
+
       if (gameState !== 'PLAYING') return;
 
       elapsedTime += dt;
-      dayNightCycle = (dayNightCycle + dt / 12) % 1;
 
-      const lerp = 1 - Math.pow(0.001, dt);
-      player.x += (player.targetX - player.x) * lerp;
-      player.y += (player.targetY - player.y) * lerp;
+      // 마우스를 직접 따라가는 조작감 (벽 뚫기 방지를 위해 부드럽되 즉각적으로 추적)
+      const lerp = 1 - Math.pow(0.0001, dt);
+      player.x += (mouse.x - player.x) * lerp;
+      player.y += (mouse.y - player.y) * lerp;
 
       player.x = Math.max(45, Math.min(canvas.width - 45, player.x));
       player.y = Math.max(155, Math.min(canvas.height - 65, player.y));
@@ -947,8 +964,9 @@
         }
       }
 
+      const animClock = performance.now() / 1000;
       for (const g of st.guards) {
-        const angle = g.baseAngle + Math.sin(elapsedTime * g.speed) * g.sweep;
+        const angle = g.baseAngle + Math.sin(animClock * g.speed) * g.sweep;
         if (isInsideVisionCone(player.x, player.y, g, angle)) {
           triggerCaught(`${g.name}과 눈이 마주쳤습니다!! 야근 확정!`);
           return;
@@ -958,7 +976,7 @@
       if (circleRectCollision(player.x, player.y, player.radius, st.exit)) {
         if (currentStage < totalStages) {
           currentStage++;
-          resetStage(currentStage);
+          resetStageToReady(currentStage); // 다음 스테이지에서도 START 원에 마우스를 대야 출발!
         } else {
           gameState = 'ENDING';
           finalTimeText.textContent = `총 탈출 시간: ${elapsedTime.toFixed(1)}초`;
@@ -969,6 +987,9 @@
 
     function draw() {
       const st = stages[currentStage];
+
+      // 커서 표시 전환 (대기 중엔 일반 손가락/포인터, 진행 중엔 김대리 캐릭터가 커서 역할)
+      canvas.style.cursor = gameState === 'PLAYING' ? 'none' : 'pointer';
 
       ctx.fillStyle = '#ffffff';
       ctx.fillRect(0, 0, canvas.width, canvas.height);
@@ -983,12 +1004,16 @@
       ctx.lineTo(canvas.width, 46);
       ctx.stroke();
 
-      ctx.fillStyle = '#222';
+      let statusLabel = '탈출중';
+      if (gameState === 'READY_ON_START') statusLabel = 'START 원에 마우스를 대세요!';
+      else if (gameState === 'PAUSED') statusLabel = '일시정지';
+
+      ctx.fillStyle = gameState === 'READY_ON_START' ? '#1d4ed8' : '#222';
       ctx.font = 'bold 18px "Malgun Gothic", sans-serif';
       ctx.textAlign = 'center';
       ctx.textBaseline = 'middle';
       ctx.fillText(
-        `상태: ${gameState === 'PAUSED' ? '일시정지' : '탈출중'}   |   스테이지: ${currentStage} / ${totalStages}   |   시간: ${elapsedTime.toFixed(1)}초   |   난이도: 보통`,
+        `상태: ${statusLabel}   |   스테이지: ${currentStage} / ${totalStages}   |   시간: ${elapsedTime.toFixed(1)}초   |   난이도: 보통`,
         canvas.width / 2,
         24
       );
@@ -1008,10 +1033,17 @@
       ctx.fillStyle = '#333';
       ctx.fillText(st.subtitle, canvas.width / 2, 114);
 
-      // START 영역
+      // START 영역 (대기 중일 때 반짝이는 강조 표시)
       ctx.save();
-      ctx.strokeStyle = '#222';
-      ctx.lineWidth = 2.5;
+      if (gameState === 'READY_ON_START') {
+        const pulse = 0.5 + 0.5 * Math.sin(performance.now() / 180);
+        ctx.fillStyle = `rgba(59, 130, 246, ${0.12 + pulse * 0.16})`;
+        ctx.beginPath();
+        ctx.arc(st.start.x, st.start.y, st.start.r, 0, Math.PI * 2);
+        ctx.fill();
+      }
+      ctx.strokeStyle = gameState === 'READY_ON_START' ? '#1d4ed8' : '#222';
+      ctx.lineWidth = gameState === 'READY_ON_START' ? 3.5 : 2.5;
       ctx.setLineDash([7, 5]);
       ctx.beginPath();
       ctx.arc(st.start.x, st.start.y, st.start.r, 0, Math.PI * 2);
@@ -1021,6 +1053,12 @@
       ctx.fillStyle = '#1d4ed8';
       ctx.font = 'bold 20px "Malgun Gothic", sans-serif';
       ctx.fillText('START', st.start.x, st.start.y - st.start.r - 16);
+
+      if (gameState === 'READY_ON_START') {
+        ctx.fillStyle = '#1d4ed8';
+        ctx.font = 'bold 13px "Malgun Gothic", sans-serif';
+        ctx.fillText('▲ 마우스 올리기!', st.start.x, st.start.y + st.start.r + 18);
+      }
 
       // EXIT 엘리베이터
       ctx.save();
@@ -1054,8 +1092,9 @@
       }
 
       // 상사 시선 + 캐릭터
+      const animClock = performance.now() / 1000;
       for (const g of st.guards) {
-        const angle = g.baseAngle + Math.sin(elapsedTime * g.speed) * g.sweep;
+        const angle = g.baseAngle + Math.sin(animClock * g.speed) * g.sweep;
 
         ctx.save();
         ctx.fillStyle = 'rgba(235, 87, 87, 0.34)';
@@ -1094,7 +1133,7 @@
       ctx.fillStyle = '#222';
       ctx.font = 'bold 16px "Malgun Gothic", sans-serif';
       ctx.fillText(
-        '[ 조작: 마우스 이동 ]     [ P: 일시정지 ]     [ 난이도: 보통 (1.0x) ]',
+        '[ 조작: START 원에 마우스 올린 후 이동 ]     [ P: 일시정지 ]     [ 난이도: 보통 (1.0x) ]',
         canvas.width / 2,
         canvas.height - 20
       );
