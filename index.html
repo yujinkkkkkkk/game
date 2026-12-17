@@ -2,11 +2,11 @@
 <html lang="ko">
 <head>
 <meta charset="UTF-8">
-<title>퇴근런: 시골행 대탈출</title>
+<title>퇴근 런 : 시골행 대탈출</title>
 <style>
   * { box-sizing: border-box; margin: 0; padding: 0; user-select: none; }
   body {
-    background: #1e1e24;
+    background: #141418;
     display: flex;
     flex-direction: column;
     align-items: center;
@@ -17,12 +17,12 @@
     color: #fff;
   }
   #hud {
-    width: 900px;
+    width: 1000px;
     display: flex;
     justify-content: space-between;
     align-items: center;
     padding: 8px 16px;
-    background: #2b2b36;
+    background: #23232c;
     border: 2px solid #444;
     border-bottom: none;
     border-radius: 8px 8px 0 0;
@@ -31,12 +31,12 @@
   }
   #game-wrap {
     position: relative;
-    width: 900px;
-    height: 540px;
+    width: 1000px;
+    height: 562px; /* 16:9 비율 */
     border: 2px solid #444;
-    box-shadow: 0 12px 30px rgba(0,0,0,0.6);
-    background: #f5f5f5;
-    cursor: none;
+    box-shadow: 0 12px 30px rgba(0,0,0,0.65);
+    background: #fff;
+    overflow: hidden;
   }
   canvas {
     display: block;
@@ -46,124 +46,141 @@
   .overlay {
     position: absolute;
     inset: 0;
-    background: rgba(20, 20, 25, 0.88);
+    background: rgba(15, 15, 20, 0.85);
     display: flex;
     flex-direction: column;
     align-items: center;
     justify-content: center;
     text-align: center;
-    cursor: default;
     z-index: 10;
   }
-  .overlay h1 { font-size: 40px; margin-bottom: 12px; color: #ffe066; }
-  .overlay p { font-size: 16px; color: #ddd; margin-bottom: 24px; line-height: 1.6; }
+  .overlay h1 { font-size: 38px; margin-bottom: 12px; color: #ffe066; }
+  .overlay p { font-size: 16px; color: #e9ecef; margin-bottom: 24px; line-height: 1.7; }
   .btn {
-    padding: 12px 32px;
-    font-size: 18px;
+    padding: 12px 30px;
+    font-size: 17px;
     font-weight: bold;
     background: #ffe066;
     color: #111;
     border: none;
     border-radius: 6px;
     cursor: pointer;
+    margin: 0 6px;
   }
   .btn:hover { background: #ffd43b; }
   .hidden { display: none !important; }
   #toast {
     position: absolute;
-    top: 12px;
+    bottom: 16px;
     left: 50%;
     transform: translateX(-50%);
-    background: rgba(0,0,0,0.75);
+    background: rgba(0,0,0,0.78);
     color: #ffe066;
-    padding: 6px 16px;
+    padding: 6px 18px;
     border-radius: 20px;
     font-size: 14px;
     font-weight: bold;
     pointer-events: none;
-    z-index: 5;
+    z-index: 6;
   }
 </style>
 </head>
 <body>
 
 <div id="hud">
-  <span id="stage-info">스테이지: 1 / 5 (회사 사무실)</span>
-  <span id="extra-info">마우스를 START에 올리면 출발!</span>
+  <span id="stage-info">오프닝</span>
+  <span id="extra-info">게임 시작 버튼을 클릭하세요</span>
   <span id="time-info">0.0초</span>
 </div>
 
 <div id="game-wrap">
-  <canvas id="canvas" width="900" height="540"></canvas>
+  <canvas id="canvas" width="1000" height="562"></canvas>
   <div id="toast" class="hidden"></div>
 
-  <div id="start-screen" class="overlay">
-    <h1>퇴근런 : 시골행 대탈출</h1>
+  <!-- 게임 방법 팝업 -->
+  <div id="howto-screen" class="overlay hidden">
+    <h1>게임 방법</h1>
     <p>
-      마우스로 허접한 김대리를 움직여 야근 지옥에서 탈출하세요!<br>
-      [P] 일시정지 | 벽이나 시선에 닿으면 즉시 탈락
+      • 마우스를 <b>START</b> 영역에 올리면 플레이가 시작됩니다.<br>
+      • <b>1단계</b>: 팀장·부장 시선을 피해 오른쪽 아래 엘리베이터로 탈출<br>
+      • <b>2단계</b>: 전화벨이 울릴 땐 파티션 뒤에 숨고, 카드키 → 회전문 타이밍 탈출<br>
+      • <b>3단계</b>: 단소살인마를 피해 빈 좌석에 5초 이내 착석, <b>시골역</b>일 때만 하차<br>
+      • <b>4단계</b>: 방해물 없이 미로 벽을 피해서 출구로 이동<br>
+      • <b>5단계</b>: 옆집 할머니·동네 이장님 시선과 백구 짖는 소리를 피해 할머니께 골인!<br>
+      • <b>[P]</b> 일시정지
     </p>
-    <button class="btn" onclick="startGame()">게임 시작</button>
+    <button class="btn" onclick="closeHowto()">닫기</button>
   </div>
 
+  <!-- 탈락 화면 -->
   <div id="fail-screen" class="overlay hidden">
     <h1 style="color:#ff6b6b;">탈락! 다시 회사로...</h1>
-    <p id="fail-reason">부장님께 잡혔습니다.</p>
-    <button class="btn" onclick="retryStage()">현재 단계 다시하기</button>
-  </div>
-
-  <div id="clear-screen" class="overlay hidden">
-    <h1 style="color:#69db7c;">시골집 도착! 퇴근 성공!</h1>
-    <p id="clear-time">할머니가 인자한 미소로 맞이해 주십니다.</p>
-    <button class="btn" onclick="startGame()">처음부터 다시</button>
+    <p id="fail-reason">들켰습니다.</p>
+    <div>
+      <button class="btn" onclick="retryStage()">현재 단계 다시하기</button>
+      <button class="btn" style="background:#ced4da;" onclick="goOpening()">처음으로</button>
+    </div>
   </div>
 </div>
 
 <script>
 const canvas = document.getElementById('canvas');
 const ctx = canvas.getContext('2d');
-const W = 900, H = 540;
+const W = 1000, H = 562;
 
 const stageInfoEl = document.getElementById('stage-info');
 const extraInfoEl = document.getElementById('extra-info');
 const timeInfoEl = document.getElementById('time-info');
 const toastEl = document.getElementById('toast');
 
-let state = 'MENU'; // MENU, WAIT_START, PLAY, PAUSE, FAIL, CLEAR
+// GitHub 원본 이미지 URL 적용
+const imgFiles = {
+  opening: 'https://github.com/yujinkkkkkkk/game/blob/main/%EC%98%A4%ED%94%84%EB%8B%9D.webp?raw=true',
+  s1: 'https://github.com/yujinkkkkkkk/game/blob/main/1%EB%8B%A8%EA%B3%84.png?raw=true',
+  s2: 'https://github.com/yujinkkkkkkk/game/blob/main/2%EB%8B%A8%EA%B3%84.png?raw=true',
+  s3: 'https://github.com/yujinkkkkkkk/game/blob/main/3%EB%8B%A8%EA%B3%84.png?raw=true',
+  s4: 'https://github.com/yujinkkkkkkk/game/blob/main/4%EB%8B%A8%EA%B3%84.png?raw=true',
+  s5: 'https://github.com/yujinkkkkkkk/game/blob/main/5%EB%8B%A8%EA%B3%84.png?raw=true',
+  ending: 'https://github.com/yujinkkkkkkk/game/blob/main/%EC%97%94%EB%94%A9.webp?raw=true',
+};
+const imgs = {};
+for (const [k, src] of Object.entries(imgFiles)) {
+  const im = new Image();
+  im.src = src;
+  imgs[k] = im;
+}
+
+// 상태
+let state = 'OPENING'; // OPENING, WAIT_START, PLAY, PAUSE, FAIL, ENDING
 let stage = 1;
 let totalTime = 0;
-let lastTime = 0;
 let stageTimer = 0;
+let lastTime = 0;
 
-const player = { x: 80, y: 270, r: 13 };
-const mouse = { x: 80, y: 270 };
+const mouse = { x: 100, y: 200 };
+const player = { x: 100, y: 200, r: 11 };
 
-// 스테이지 공통 데이터
+// 스테이지별 판정 영역
+let startZone = { x: 0, y: 0, w: 100, h: 100 };
+let exitZone = { x: 0, y: 0, w: 100, h: 100 };
 let walls = [];
-let startZone = { x: 40, y: 220, w: 80, h: 100 };
-let exitZone = { x: 780, y: 400, w: 80, h: 100 };
 
-// 스테이지 1: 시선
-let s1NPCs = [];
-
-// 스테이지 2: 로비 (전화벨 어그로, 보안원, 회전문)
-let s2Guard = { x: 350, y: 270, vx: 110, vy: 85, angle: 0, r: 22 };
+// 2단계 변수
 let s2PhoneRinging = false;
 let s2PhoneCycle = 0;
 let s2GatePassed = false;
+let s2Guard = { x: 370, y: 315, vx: 95, vy: 65, r: 22 };
 let s2DoorAngle = 0;
 
-// 스테이지 3: 지하철 (단소살인마, 빈좌석 5초, 역 선택)
-let s3Villain = { x: 450, y: 270, vx: 95, vy: 55, r: 18 };
-let s3Seats = [];
+// 3단계 변수
+let s3Station = '회사역';
+let s3StationTimer = 0;
 let s3SittingTime = 0;
 let s3IsSitting = false;
-let s3Station = '도시역';
-let s3StationTimer = 0;
-let s3DoorOpen = false;
+let s3Villain = { x: 485, y: 310, vx: 90, vy: 45, r: 18 };
+let s3Seats = [];
 
-// 스테이지 5: 시골 (할머니 잔소리 시선, 백구 짖음)
-let s5GrannyAngle = 0;
+// 5단계 변수
 let s5DogBarking = false;
 let s5DogCycle = 0;
 
@@ -174,97 +191,86 @@ function showToast(msg) {
   toastEl._t = setTimeout(() => toastEl.classList.add('hidden'), 1800);
 }
 
+function goOpening() {
+  state = 'OPENING';
+  document.getElementById('fail-screen').classList.add('hidden');
+  document.getElementById('howto-screen').classList.add('hidden');
+  stageInfoEl.textContent = '오프닝';
+  extraInfoEl.textContent = '게임 시작 버튼을 클릭하세요';
+  canvas.style.cursor = 'pointer';
+}
+
+function closeHowto() {
+  document.getElementById('howto-screen').classList.add('hidden');
+}
+
 function initStage(n) {
   stage = n;
   stageTimer = 0;
   walls = [];
-  extraInfoEl.textContent = '';
+  canvas.style.cursor = 'none';
+  document.getElementById('fail-screen').classList.add('hidden');
 
   if (n === 1) {
-    stageInfoEl.textContent = '스테이지: 1 / 5 (회사 사무실 - 쉬움)';
-    startZone = { x: 30, y: 220, w: 90, h: 100 };
-    exitZone = { x: 790, y: 400, w: 80, h: 100 };
+    stageInfoEl.textContent = '스테이지: 1 / 5 (회사 사무실)';
+    startZone = { x: 55, y: 155, w: 120, h: 125 };
+    exitZone = { x: 835, y: 390, w: 110, h: 110 };
     walls = [
-      { x: 220, y: 0, w: 30, h: 170 },
-      { x: 220, y: 340, w: 30, h: 200 },
-      { x: 520, y: 0, w: 30, h: 150 },
-      { x: 520, y: 360, w: 30, h: 180 },
-    ];
-    s1NPCs = [
-      { x: 400, y: 110, baseA: Math.PI/2, sweep: 0.45, speed: 1.5, range: 145, fov: 0.45 },
-      { x: 400, y: 430, baseA: -Math.PI/2, sweep: 0.45, speed: 1.3, range: 145, fov: 0.45 }
+      { x: 180, y: 140, w: 180, h: 35 },
+      { x: 185, y: 300, w: 265, h: 28 },
+      { x: 485, y: 305, w: 145, h: 26 },
     ];
   } else if (n === 2) {
     stageInfoEl.textContent = '스테이지: 2 / 5 (회사 로비)';
-    startZone = { x: 790, y: 400, w: 80, h: 100 }; // 1단계 엘베 출구와 같은 위치
-    exitZone = { x: 40, y: 200, w: 80, h: 140 };   // 회전문
+    startZone = { x: 805, y: 365, w: 115, h: 115 };
+    exitZone = { x: 55, y: 185, w: 115, h: 155 };
     walls = [
-      // 카드키 구역 기둥/파티션
-      { x: 670, y: 0, w: 24, h: 180 },
-      { x: 670, y: 310, w: 24, h: 230 },
-      // 숨을 파티션
-      { x: 470, y: 120, w: 26, h: 130 },
-      { x: 470, y: 340, w: 26, h: 130 },
-      { x: 280, y: 80, w: 26, h: 140 },
-      { x: 280, y: 320, w: 26, h: 140 },
+      { x: 640, y: 215, w: 155, h: 35 },
+      { x: 455, y: 140, w: 22, h: 95 },
+      { x: 240, y: 330, w: 24, h: 115 },
     ];
-    s2Guard = { x: 380, y: 260, vx: 115, vy: 90, angle: 0, r: 22 };
     s2PhoneRinging = false;
     s2PhoneCycle = 0;
     s2GatePassed = false;
+    s2Guard = { x: 370, y: 315, vx: 95, vy: 65, r: 22 };
     s2DoorAngle = 0;
   } else if (n === 3) {
-    stageInfoEl.textContent = '스테이지: 3 / 5 (지하철 - 단소살인마)';
-    startZone = { x: 30, y: 210, w: 80, h: 120 };
-    exitZone = { x: 410, y: 20, w: 80, h: 40 }; // 시골역 문
-    walls = [
-      { x: 0, y: 0, w: 400, h: 60 },
-      { x: 500, y: 0, w: 400, h: 60 },
-      { x: 0, y: 480, w: 900, h: 60 },
-    ];
-    s3Villain = { x: 450, y: 280, vx: 105, vy: 65, r: 18 };
+    stageInfoEl.textContent = '스테이지: 3 / 5 (퇴근길 지하철)';
+    startZone = { x: 85, y: 380, w: 90, h: 80 };
+    exitZone = { x: 775, y: 265, w: 110, h: 95 };
     s3Seats = [
-      { x: 160, y: 65, w: 60, h: 45, type: 'normal' },
-      { x: 230, y: 65, w: 60, h: 45, type: 'occupied' },
-      { x: 300, y: 65, w: 60, h: 45, type: 'pregnant' },
-      { x: 540, y: 65, w: 60, h: 45, type: 'elderly' },
-      { x: 610, y: 65, w: 60, h: 45, type: 'normal' },
-      { x: 680, y: 65, w: 60, h: 45, type: 'occupied' },
-      { x: 200, y: 430, w: 60, h: 45, type: 'elderly' },
-      { x: 340, y: 430, w: 60, h: 45, type: 'normal' },
-      { x: 500, y: 430, w: 60, h: 45, type: 'pregnant' },
-      { x: 640, y: 430, w: 60, h: 45, type: 'normal' },
+      { x: 265, y: 225, w: 65, h: 48, type: 'occupied' },
+      { x: 345, y: 225, w: 50, h: 48, type: 'pregnant' },
+      { x: 590, y: 225, w: 65, h: 48, type: 'occupied' },
+      { x: 240, y: 390, w: 155, h: 48, type: 'elderly' },
+      { x: 585, y: 390, w: 75, h: 48, type: 'normal' },
+      { x: 675, y: 390, w: 75, h: 48, type: 'normal' },
     ];
-    s3SittingTime = 0;
-    s3IsSitting = false;
     s3Station = '회사역';
     s3StationTimer = 0;
-    s3DoorOpen = false;
+    s3SittingTime = 0;
+    s3IsSitting = false;
+    s3Villain = { x: 485, y: 310, vx: 90, vy: 45, r: 18 };
   } else if (n === 4) {
     stageInfoEl.textContent = '스테이지: 4 / 5 (지하철 대합실 미로)';
-    startZone = { x: 30, y: 430, w: 70, h: 70 };
-    exitZone = { x: 800, y: 30, w: 70, h: 70 };
-    // 방해물 없는 순수 미로
+    startZone = { x: 45, y: 375, w: 115, h: 120 };
+    exitZone = { x: 825, y: 175, w: 125, h: 115 };
     walls = [
-      { x: 130, y: 120, w: 25, h: 420 },
-      { x: 130, y: 0, w: 25, h: 60 },
-      { x: 260, y: 0, w: 25, h: 410 },
-      { x: 390, y: 110, w: 25, h: 430 },
-      { x: 520, y: 0, w: 25, h: 390 },
-      { x: 650, y: 120, w: 25, h: 420 },
-      { x: 750, y: 0, w: 25, h: 250 },
-      { x: 750, y: 350, w: 25, h: 190 },
+      { x: 135, y: 225, w: 25, h: 195 },
+      { x: 250, y: 270, w: 24, h: 170 },
+      { x: 385, y: 180, w: 145, h: 24 },
+      { x: 560, y: 230, w: 24, h: 155 },
+      { x: 685, y: 215, w: 24, h: 190 },
     ];
   } else if (n === 5) {
-    stageInfoEl.textContent = '스테이지: 5 / 5 (시골집 앞 - 마지막)';
-    startZone = { x: 30, y: 220, w: 80, h: 100 };
-    exitZone = { x: 760, y: 200, w: 110, h: 140 };
-    // 넓은 길 폭 유지
+    stageInfoEl.textContent = '스테이지: 5 / 5 (시골 마을 & 할머니집 앞)';
+    startZone = { x: 45, y: 255, w: 115, h: 115 };
+    exitZone = { x: 825, y: 315, w: 130, h: 105 };
     walls = [
-      { x: 210, y: 0, w: 26, h: 150 },
-      { x: 420, y: 370, w: 26, h: 170 },
+      { x: 160, y: 335, w: 125, h: 95 },
+      { x: 455, y: 355, w: 115, h: 95 },
+      { x: 635, y: 230, w: 115, h: 75 },
     ];
-    s5GrannyAngle = 0;
     s5DogBarking = false;
     s5DogCycle = 0;
   }
@@ -272,24 +278,16 @@ function initStage(n) {
   player.x = startZone.x + startZone.w / 2;
   player.y = startZone.y + startZone.h / 2;
   state = 'WAIT_START';
-  showToast('START 영역에 마우스를 올리면 시작!');
-}
-
-function startGame() {
-  totalTime = 0;
-  document.getElementById('start-screen').classList.add('hidden');
-  document.getElementById('fail-screen').classList.add('hidden');
-  document.getElementById('clear-screen').classList.add('hidden');
-  initStage(1);
+  showToast('START 영역에 마우스를 올리면 출발합니다!');
 }
 
 function retryStage() {
-  document.getElementById('fail-screen').classList.add('hidden');
   initStage(stage);
 }
 
 function fail(reason) {
   state = 'FAIL';
+  canvas.style.cursor = 'default';
   document.getElementById('fail-reason').textContent = reason;
   document.getElementById('fail-screen').classList.remove('hidden');
 }
@@ -298,20 +296,35 @@ function nextStage() {
   if (stage < 5) {
     initStage(stage + 1);
   } else {
-    state = 'CLEAR';
-    document.getElementById('clear-time').textContent =
-      `총 기록: ${totalTime.toFixed(1)}초 | 할머니가 인자한 미소로 손을 흔들어 주십니다!`;
-    document.getElementById('clear-screen').classList.remove('hidden');
+    state = 'ENDING';
+    canvas.style.cursor = 'pointer';
+    stageInfoEl.textContent = '엔딩 - 탈출 성공!';
+    extraInfoEl.textContent = `최종 기록: ${totalTime.toFixed(1)}초 (화면 클릭 시 처음으로)`;
   }
 }
 
-// 마우스 입력
+// 마우스 이동
 canvas.addEventListener('mousemove', e => {
   const rect = canvas.getBoundingClientRect();
   mouse.x = (e.clientX - rect.left) * (W / rect.width);
   mouse.y = (e.clientY - rect.top) * (H / rect.height);
 });
 
+// 오프닝 / 엔딩 클릭
+canvas.addEventListener('click', () => {
+  if (state === 'OPENING') {
+    if (mouse.x >= 315 && mouse.x <= 485 && mouse.y >= 460 && mouse.y <= 525) {
+      totalTime = 0;
+      initStage(1);
+    } else if (mouse.x >= 505 && mouse.x <= 685 && mouse.y >= 460 && mouse.y <= 525) {
+      document.getElementById('howto-screen').classList.remove('hidden');
+    }
+  } else if (state === 'ENDING') {
+    goOpening();
+  }
+});
+
+// 일시정지
 window.addEventListener('keydown', e => {
   if (e.key.toLowerCase() === 'p') {
     if (state === 'PLAY') state = 'PAUSE';
@@ -319,16 +332,16 @@ window.addEventListener('keydown', e => {
   }
 });
 
-// 충돌 체크 유틸
+// 판정 함수
+function inRect(px, py, r) {
+  return px >= r.x && px <= r.x + r.w && py >= r.y && py <= r.y + r.h;
+}
+
 function rectHitCircle(rx, ry, rw, rh, cx, cy, cr) {
   const nx = Math.max(rx, Math.min(cx, rx + rw));
   const ny = Math.max(ry, Math.min(cy, ry + rh));
   const dx = cx - nx, dy = cy - ny;
   return dx*dx + dy*dy < cr*cr;
-}
-
-function inRect(px, py, r) {
-  return px >= r.x && px <= r.x + r.w && py >= r.y && py <= r.y + r.h;
 }
 
 function inCone(px, py, ox, oy, angle, fov, range) {
@@ -342,8 +355,7 @@ function inCone(px, py, ox, oy, angle, fov, range) {
 }
 
 function lineBlocked(x1, y1, x2, y2) {
-  // 간단한 샘플링으로 파티션 뒤 숨기 판정
-  const steps = 16;
+  const steps = 14;
   for (let i = 1; i < steps; i++) {
     const t = i / steps;
     const x = x1 + (x2 - x1) * t;
@@ -374,66 +386,61 @@ function update(dt) {
   player.x = mouse.x;
   player.y = mouse.y;
 
-  // 벽 충돌
+  // 벽/장애물 충돌
   for (const w of walls) {
     if (rectHitCircle(w.x, w.y, w.w, w.h, player.x, player.y, player.r - 3)) {
-      fail('벽에 부딪혀 소리가 났습니다!');
+      fail('벽이나 장애물에 부딪혔습니다!');
       return;
     }
   }
 
-  // 스테이지별 로직
   if (stage === 1) {
-    for (const npc of s1NPCs) {
-      const a = npc.baseA + Math.sin(stageTimer * npc.speed) * npc.sweep;
-      npc.curA = a;
-      if (inCone(player.x, player.y, npc.x, npc.y, a, npc.fov, npc.range)) {
-        fail('상사 시선에 걸렸습니다!');
-        return;
-      }
+    const a1 = Math.PI / 2 + Math.sin(stageTimer * 1.4) * 0.35;
+    if (inCone(player.x, player.y, 498, 195, a1, 0.35, 95)) {
+      fail('팀장님 시선에 걸렸습니다!');
+      return;
     }
+    const a2 = 0 + Math.sin(stageTimer * 1.2) * 0.25;
+    if (inCone(player.x, player.y, 565, 420, a2, 0.35, 90)) {
+      fail('부장님 시선에 걸렸습니다!');
+      return;
+    }
+    extraInfoEl.textContent = '시선을 피해 오른쪽 아래 엘리베이터로 이동!';
     if (inRect(player.x, player.y, exitZone)) nextStage();
   }
 
   else if (stage === 2) {
-    // 전화벨 주기 (4초 대기, 3초 울림)
-    s2PhoneCycle = (s2PhoneCycle + dt) % 7;
-    s2PhoneRinging = s2PhoneCycle >= 4;
-    s2DoorAngle += dt * 1.8;
+    s2PhoneCycle = (s2PhoneCycle + dt) % 6.5;
+    s2PhoneRinging = s2PhoneCycle >= 3.5;
+    s2DoorAngle += dt * 2.0;
 
-    // 보안원 자유 순찰
     s2Guard.x += s2Guard.vx * dt;
     s2Guard.y += s2Guard.vy * dt;
-    if (s2Guard.x < 180 || s2Guard.x > 610) s2Guard.vx *= -1;
-    if (s2Guard.y < 60 || s2Guard.y > 480) s2Guard.vy *= -1;
-    s2Guard.angle = Math.atan2(s2Guard.vy, s2Guard.vx);
+    if (s2Guard.x < 220 || s2Guard.x > 660) s2Guard.vx *= -1;
+    if (s2Guard.y < 180 || s2Guard.y > 460) s2Guard.vy *= -1;
 
-    // 카드키 통과 체크
-    if (inRect(player.x, player.y, { x: 650, y: 180, w: 50, h: 130 })) {
+    if (inRect(player.x, player.y, { x: 700, y: 310, w: 90, h: 120 })) {
       s2GatePassed = true;
     }
 
-    // 보안원 시야 (전화벨 울릴 때 활성화 & 파티션 뒤면 안전)
     if (s2PhoneRinging) {
       const dist = Math.hypot(player.x - s2Guard.x, player.y - s2Guard.y);
-      if (dist < 175 && !lineBlocked(s2Guard.x, s2Guard.y, player.x, player.y)) {
-        fail('휴대폰 벨소리에 어그로 끌린 보안원에게 잡혔습니다!');
+      if (dist < 145 && !lineBlocked(s2Guard.x, s2Guard.y, player.x, player.y)) {
+        fail('전화벨 소리에 반응한 보안원에게 잡혔습니다!');
         return;
       }
-      extraInfoEl.textContent = '⚠ 전화 울림! 파티션 뒤에 숨으세요!';
+      extraInfoEl.textContent = '⚠ 전화 울림! 파티션 뒤로 숨으세요!';
     } else {
-      extraInfoEl.textContent = s2GatePassed ? '조용할 때 회전문 타이밍 맞춰 탈출!' : '카드키 구역을 통과하세요';
+      extraInfoEl.textContent = s2GatePassed ? '회전문 타이밍을 맞춰 탈출!' : '카드키 찍는 곳을 지나가세요';
     }
 
-    // 회전문 통과 타이밍
     if (inRect(player.x, player.y, exitZone)) {
       if (!s2GatePassed) {
-        fail('카드키를 안 찍고 나가려다 걸렸습니다!');
+        fail('카드키를 찍지 않고 나가려다 걸렸습니다!');
         return;
       }
-      const openPhase = Math.sin(s2DoorAngle * 2);
-      if (openPhase < -0.2) {
-        fail('회전문에 끼었습니다! 타이밍 맞춰 들어가세요.');
+      if (Math.sin(s2DoorAngle * 2) < -0.25) {
+        fail('회전문 타이밍이 안 맞았습니다!');
         return;
       }
       nextStage();
@@ -441,23 +448,19 @@ function update(dt) {
   }
 
   else if (stage === 3) {
-    // 역 변경 (4초마다)
     s3StationTimer += dt;
-    if (s3StationTimer > 4) {
+    if (s3StationTimer > 4.0) {
       s3StationTimer = 0;
-      const list = ['회사역', '도시역', '시골역'];
+      const list = ['시골역', '도시역', '회사역'];
       s3Station = list[Math.floor(Math.random() * list.length)];
-      s3DoorOpen = (s3Station !== '');
     }
-    extraInfoEl.textContent = `다음역: [ ${s3Station} ] | 앉은시간: ${s3SittingTime.toFixed(1)}초 / 5초`;
+    extraInfoEl.textContent = `다음역: [ ${s3Station} ] | 앉은 시간: ${s3SittingTime.toFixed(1)}초 / 5초`;
 
-    // 단소살인마 이동
     s3Villain.x += s3Villain.vx * dt;
     s3Villain.y += s3Villain.vy * dt;
-    if (s3Villain.x < 140 || s3Villain.x > 780) s3Villain.vx *= -1;
-    if (s3Villain.y < 140 || s3Villain.y > 390) s3Villain.vy *= -1;
+    if (s3Villain.x < 180 || s3Villain.x > 760) s3Villain.vx *= -1;
+    if (s3Villain.y < 230 || s3Villain.y > 380) s3Villain.vy *= -1;
 
-    // 좌석 체크
     s3IsSitting = false;
     for (const s of s3Seats) {
       if (inRect(player.x, player.y, s)) {
@@ -471,52 +474,52 @@ function update(dt) {
     if (s3IsSitting) {
       s3SittingTime += dt;
       if (s3SittingTime >= 5) {
-        fail('5초 이상 앉아 있어 눈치를 채고 탈락했습니다!');
+        fail('5초 이상 앉아 있어 탈락했습니다!');
         return;
       }
     } else {
       s3SittingTime = Math.max(0, s3SittingTime - dt * 2);
     }
 
-    // 단소살인마 충돌 (앉아 있으면 안 잡힘)
     const dv = Math.hypot(player.x - s3Villain.x, player.y - s3Villain.y);
-    if (dv < 58 && !s3IsSitting) {
-      fail('서서 단소살인마와 마주쳐 다시 회사로 끌려갑니다!');
+    if (dv < 55 && !s3IsSitting) {
+      fail('서서 단소살인마와 마주쳐 회사로 끌려갑니다!');
       return;
     }
 
-    // 하차 체크
     if (inRect(player.x, player.y, exitZone)) {
       if (s3Station === '시골역') nextStage();
-      else fail(`${s3Station}에 잘못 내려 다시 회사로 돌아갑니다!`);
+      else fail(`${s3Station}에 잘못 내려 회사로 돌아갑니다!`);
     }
   }
 
   else if (stage === 4) {
-    extraInfoEl.textContent = '방해물 없음! 미로를 통과하세요.';
+    extraInfoEl.textContent = '방해물 없는 미로! 벽을 피해 EXIT로 가세요';
     if (inRect(player.x, player.y, exitZone)) nextStage();
   }
 
   else if (stage === 5) {
-    // 옆집 할머니 시선
-    s5GrannyAngle = Math.PI * 0.45 + Math.sin(stageTimer * 1.4) * 0.45;
-    if (inCone(player.x, player.y, 223, 150, s5GrannyAngle, 0.38, 175)) {
-      fail('옆집 할머니의 잔소리에 잡혔습니다!');
+    const ga = Math.PI * 0.42 + Math.sin(stageTimer * 1.4) * 0.3;
+    if (inCone(player.x, player.y, 330, 190, ga, 0.34, 130)) {
+      fail('옆집 할머니 잔소리에 잡혔습니다!');
       return;
     }
-
-    // 앞집 백구 짖기
+    const ia = Math.PI * 1.0 + Math.sin(stageTimer * 1.1) * 0.32;
+    if (inCone(player.x, player.y, 600, 215, ia, 0.35, 135)) {
+      fail('동네 이장님께 잡혔습니다!');
+      return;
+    }
     s5DogCycle = (s5DogCycle + dt) % 5;
     s5DogBarking = s5DogCycle >= 2.8;
     if (s5DogBarking) {
-      const dd = Math.hypot(player.x - 433, player.y - 360);
-      if (dd < 155) {
+      const dd = Math.hypot(player.x - 365, player.y - 385);
+      if (dd < 115) {
         fail('백구 짖는 소리에 들켰습니다!');
         return;
       }
-      extraInfoEl.textContent = '⚠ 백구 짖는 중! 피해 가세요!';
+      extraInfoEl.textContent = '⚠ 백구 짖는 중! 조심해서 지나가세요!';
     } else {
-      extraInfoEl.textContent = '할머니께 달려가세요!';
+      extraInfoEl.textContent = '인자한 할머니가 계신 평상으로 골인!';
     }
 
     if (inRect(player.x, player.y, exitZone)) nextStage();
@@ -527,61 +530,75 @@ function update(dt) {
 function drawPlayer(x, y) {
   ctx.save();
   ctx.translate(x, y);
-  // 허접하고 불쌍한 김대리
   ctx.fillStyle = '#ffdfc4';
-  ctx.beginPath(); ctx.arc(0, -4, 10, 0, Math.PI*2); ctx.fill();
-  ctx.strokeStyle = '#222'; ctx.lineWidth = 2; ctx.stroke();
-  // 헝클어진 머리
+  ctx.beginPath(); ctx.arc(0, -2, 10, 0, Math.PI*2); ctx.fill();
+  ctx.strokeStyle = '#111'; ctx.lineWidth = 2; ctx.stroke();
   ctx.beginPath();
-  ctx.moveTo(-9, -8); ctx.lineTo(-5, -17); ctx.lineTo(0, -11);
-  ctx.lineTo(5, -18); ctx.lineTo(9, -8);
-  ctx.strokeStyle = '#222'; ctx.stroke();
-  // 눈 (피곤)
-  ctx.fillStyle = '#222';
-  ctx.fillRect(-4, -6, 2, 2);
-  ctx.fillRect(2, -6, 2, 2);
-  // 땀방울
-  ctx.fillStyle = '#4dabf7';
-  ctx.beginPath(); ctx.arc(8, -10, 2.5, 0, Math.PI*2); ctx.fill();
-  // 몸통 (흰 셔츠 + 넥타이)
-  ctx.fillStyle = '#fff';
-  ctx.fillRect(-7, 6, 14, 10);
-  ctx.strokeRect(-7, 6, 14, 10);
+  ctx.moveTo(-8, -6); ctx.lineTo(-4, -15); ctx.lineTo(0, -9);
+  ctx.lineTo(5, -16); ctx.lineTo(9, -6);
+  ctx.stroke();
+  ctx.fillStyle = '#111';
+  ctx.fillRect(-4, -4, 2, 2);
+  ctx.fillRect(2, -4, 2, 2);
   ctx.fillStyle = '#e03131';
-  ctx.fillRect(-1.5, 6, 3, 8);
-  // 휴대폰 (2단계 울림 표시)
+  ctx.fillRect(-2, 8, 4, 7);
+
   if (stage === 2 && s2PhoneRinging) {
-    ctx.strokeStyle = '#ff6b6b';
-    ctx.beginPath(); ctx.arc(10, 4, 8 + Math.sin(stageTimer*25)*3, 0, Math.PI*2); ctx.stroke();
+    ctx.strokeStyle = 'rgba(255, 50, 50, 0.85)';
+    ctx.lineWidth = 3;
+    ctx.beginPath(); ctx.arc(0, 0, 18 + Math.sin(stageTimer * 22) * 5, 0, Math.PI*2); ctx.stroke();
   }
   ctx.restore();
 }
 
-function drawAngryBossTopLeft() {
-  ctx.save();
-  ctx.translate(16, 14);
-  // 말풍선
-  ctx.fillStyle = '#fff';
-  ctx.strokeStyle = '#c92a2a';
-  ctx.lineWidth = 2;
-  ctx.fillRect(58, 4, 145, 42);
-  ctx.strokeRect(58, 4, 145, 42);
-  ctx.fillStyle = '#c92a2a';
-  ctx.font = 'bold 14px Malgun Gothic';
-  ctx.fillText('김대리! 전화 받아!!', 68, 30);
+function drawDynamicOverlays() {
+  if (stage === 1) {
+    const a1 = Math.PI / 2 + Math.sin(stageTimer * 1.4) * 0.35;
+    drawCone(498, 195, a1, 0.35, 95, 'rgba(255,0,0,0.18)');
+    const a2 = 0 + Math.sin(stageTimer * 1.2) * 0.25;
+    drawCone(565, 420, a2, 0.35, 90, 'rgba(255,0,0,0.18)');
+  } else if (stage === 2) {
+    if (s2PhoneRinging) {
+      ctx.fillStyle = 'rgba(255,0,0,0.18)';
+      ctx.beginPath(); ctx.arc(s2Guard.x, s2Guard.y, 145, 0, Math.PI*2); ctx.fill();
+    }
+    ctx.fillStyle = 'rgba(24, 100, 171, 0.85)';
+    ctx.beginPath(); ctx.arc(s2Guard.x, s2Guard.y, s2Guard.r, 0, Math.PI*2); ctx.fill();
+    ctx.strokeStyle = '#111'; ctx.lineWidth = 2; ctx.stroke();
+    ctx.fillStyle = '#fff'; ctx.font = 'bold 11px Malgun Gothic';
+    ctx.fillText('보안', s2Guard.x - 11, s2Guard.y + 4);
 
-  // 부장님 얼굴
-  ctx.fillStyle = '#ff8787';
-  ctx.beginPath(); ctx.arc(28, 28, 22, 0, Math.PI*2); ctx.fill();
-  ctx.strokeStyle = '#222'; ctx.stroke();
-  ctx.strokeStyle = '#222'; ctx.lineWidth = 3;
-  ctx.beginPath();
-  ctx.moveTo(16, 19); ctx.lineTo(25, 24);
-  ctx.moveTo(40, 19); ctx.lineTo(31, 24);
-  ctx.stroke();
-  ctx.fillStyle = '#222';
-  ctx.beginPath(); ctx.arc(28, 38, 7, 0, Math.PI); ctx.fill();
-  ctx.restore();
+    ctx.save();
+    ctx.translate(110, 260);
+    ctx.rotate(s2DoorAngle);
+    ctx.strokeStyle = 'rgba(220, 50, 50, 0.8)';
+    ctx.lineWidth = 4;
+    ctx.beginPath(); ctx.moveTo(-28, 0); ctx.lineTo(28, 0);
+    ctx.moveTo(0, -28); ctx.lineTo(0, 28); ctx.stroke();
+    ctx.restore();
+  } else if (stage === 3) {
+    ctx.fillStyle = '#1b1f23';
+    ctx.fillRect(425, 118, 150, 44);
+    ctx.strokeStyle = '#ffe066'; ctx.lineWidth = 2;
+    ctx.strokeRect(425, 118, 150, 44);
+    ctx.fillStyle = s3Station === '시골역' ? '#69db7c' : '#ff8787';
+    ctx.font = 'bold 18px Malgun Gothic';
+    ctx.fillText(`다음역: ${s3Station}`, 442, 147);
+
+    ctx.fillStyle = 'rgba(34, 139, 230, 0.85)';
+    ctx.beginPath(); ctx.arc(s3Villain.x, s3Villain.y, s3Villain.r, 0, Math.PI*2); ctx.fill();
+    ctx.strokeStyle = '#e8c391'; ctx.lineWidth = 4;
+    ctx.beginPath(); ctx.moveTo(s3Villain.x + 12, s3Villain.y + 8); ctx.lineTo(s3Villain.x + 26, s3Villain.y - 16); ctx.stroke();
+  } else if (stage === 5) {
+    const ga = Math.PI * 0.42 + Math.sin(stageTimer * 1.4) * 0.3;
+    drawCone(330, 190, ga, 0.34, 130, 'rgba(255,60,0,0.2)');
+    const ia = Math.PI * 1.0 + Math.sin(stageTimer * 1.1) * 0.32;
+    drawCone(600, 215, ia, 0.35, 135, 'rgba(255,0,0,0.18)');
+    if (s5DogBarking) {
+      ctx.fillStyle = 'rgba(255,40,40,0.2)';
+      ctx.beginPath(); ctx.arc(365, 385, 115, 0, Math.PI*2); ctx.fill();
+    }
+  }
 }
 
 function drawCone(ox, oy, angle, fov, range, color) {
@@ -596,112 +613,40 @@ function drawCone(ox, oy, angle, fov, range, color) {
 }
 
 function draw() {
-  // 스테이지별 배경 톤 (갈수록 따뜻한 시골 색채)
-  const bgs = ['#eceff1', '#e3e8ee', '#dde2e7', '#f1e7d0', '#f6e7c1'];
-  ctx.fillStyle = bgs[stage - 1];
-  ctx.fillRect(0, 0, W, H);
+  ctx.clearRect(0, 0, W, H);
 
-  // START / EXIT 존
-  ctx.fillStyle = 'rgba(76, 175, 80, 0.25)';
-  ctx.fillRect(startZone.x, startZone.y, startZone.w, startZone.h);
-  ctx.strokeStyle = '#2b8a3e'; ctx.lineWidth = 2;
+  if (state === 'OPENING') {
+    if (imgs.opening.complete) ctx.drawImage(imgs.opening, 0, 0, W, H);
+    return;
+  }
+  if (state === 'ENDING') {
+    if (imgs.ending.complete) ctx.drawImage(imgs.ending, 0, 0, W, H);
+    return;
+  }
+
+  const key = 's' + stage;
+  if (imgs[key] && imgs[key].complete) {
+    ctx.drawImage(imgs[key], 0, 0, W, H);
+  }
+
+  ctx.strokeStyle = 'rgba(43, 138, 62, 0.75)';
+  ctx.lineWidth = 3;
+  ctx.setLineDash([6, 4]);
   ctx.strokeRect(startZone.x, startZone.y, startZone.w, startZone.h);
-  ctx.fillStyle = '#2b8a3e'; ctx.font = 'bold 14px Malgun Gothic';
-  ctx.fillText('START', startZone.x + 16, startZone.y + 22);
+  ctx.strokeStyle = 'rgba(230, 119, 0, 0.85)';
+  ctx.strokeRect(exitZone.x, exitZone.y, exitZone.w, exitZone.h);
+  ctx.setLineDash([]);
 
-  ctx.fillStyle = 'rgba(255, 193, 7, 0.35)';
-  ctx.fillRect(exitZone.x, exitZone.y, exitZone.w, exitZone.h);
-  ctx.strokeStyle = '#e67700'; ctx.strokeRect(exitZone.x, exitZone.y, exitZone.w, exitZone.h);
-  ctx.fillStyle = '#d9480f';
-  ctx.fillText(stage === 5 ? 'HOME' : 'EXIT', exitZone.x + 20, exitZone.y + 22);
-
-  // 벽 그리기
-  ctx.fillStyle = stage === 5 ? '#a47148' : '#495057';
-  for (const w of walls) {
-    ctx.fillRect(w.x, w.y, w.w, w.h);
-  }
-
-  // 스테이지별 요소
-  if (stage === 1) {
-    for (const npc of s1NPCs) {
-      drawCone(npc.x, npc.y, npc.curA || npc.baseA, npc.fov, npc.range, 'rgba(255,0,0,0.22)');
-      ctx.fillStyle = '#ff6b6b';
-      ctx.beginPath(); ctx.arc(npc.x, npc.y, 16, 0, Math.PI*2); ctx.fill();
-      ctx.strokeStyle = '#222'; ctx.stroke();
-    }
-  } else if (stage === 2) {
-    // 카드키 구역 표시
-    ctx.fillStyle = 'rgba(34, 139, 230, 0.25)';
-    ctx.fillRect(670, 180, 24, 130);
-
-    // 회전문 연출
-    ctx.save();
-    ctx.translate(exitZone.x + 40, exitZone.y + 70);
-    ctx.strokeStyle = '#333'; ctx.lineWidth = 4;
-    ctx.beginPath(); ctx.arc(0, 0, 38, 0, Math.PI*2); ctx.stroke();
-    ctx.rotate(s2DoorAngle);
-    ctx.beginPath(); ctx.moveTo(-36, 0); ctx.lineTo(36, 0);
-    ctx.moveTo(0, -36); ctx.lineTo(0, 36); ctx.stroke();
-    ctx.restore();
-
-    // 보안원 (덩치 큼)
-    if (s2PhoneRinging) {
-      ctx.fillStyle = 'rgba(255, 0, 0, 0.18)';
-      ctx.beginPath(); ctx.arc(s2Guard.x, s2Guard.y, 175, 0, Math.PI*2); ctx.fill();
-      drawAngryBossTopLeft();
-    }
-    ctx.fillStyle = '#1864ab';
-    ctx.beginPath(); ctx.arc(s2Guard.x, s2Guard.y, s2Guard.r, 0, Math.PI*2); ctx.fill();
-    ctx.strokeStyle = '#111'; ctx.lineWidth = 3; ctx.stroke();
-    ctx.fillStyle = '#111';
-    ctx.fillRect(s2Guard.x - 10, s2Guard.y - 6, 20, 6); // 선글라스
-  } else if (stage === 3) {
-    // 좌석
-    for (const s of s3Seats) {
-      if (s.type === 'normal') ctx.fillStyle = '#74c0fc';
-      else if (s.type === 'occupied') ctx.fillStyle = '#868e96';
-      else if (s.type === 'pregnant') ctx.fillStyle = '#f783ac';
-      else ctx.fillStyle = '#ffe066';
-      ctx.fillRect(s.x, s.y, s.w, s.h);
-      ctx.strokeStyle = '#333'; ctx.strokeRect(s.x, s.y, s.w, s.h);
-    }
-    // 단소살인마
-    ctx.save();
-    ctx.translate(s3Villain.x, s3Villain.y);
-    ctx.fillStyle = '#2b2d42';
-    ctx.beginPath(); ctx.arc(0, 0, s3Villain.r, 0, Math.PI*2); ctx.fill();
-    // 파란 모자
-    ctx.fillStyle = '#228be6';
-    ctx.beginPath(); ctx.arc(0, -6, 16, Math.PI, 0); ctx.fill();
-    // 한손에 단소
-    ctx.strokeStyle = '#e8c391'; ctx.lineWidth = 5;
-    ctx.beginPath(); ctx.moveTo(14, 10); ctx.lineTo(30, -18); ctx.stroke();
-    ctx.restore();
-  } else if (stage === 5) {
-    // 옆집 할머니 담장 시선
-    drawCone(223, 150, s5GrannyAngle, 0.38, 175, 'rgba(255, 80, 0, 0.25)');
-    ctx.fillStyle = '#adb5bd';
-    ctx.beginPath(); ctx.arc(223, 150, 15, 0, Math.PI*2); ctx.fill();
-
-    // 앞집 백구
-    if (s5DogBarking) {
-      ctx.fillStyle = 'rgba(255, 50, 50, 0.18)';
-      ctx.beginPath(); ctx.arc(433, 360, 155, 0, Math.PI*2); ctx.fill();
-    }
-    ctx.fillStyle = '#fff';
-    ctx.beginPath(); ctx.arc(433, 360, 16, 0, Math.PI*2); ctx.fill();
-    ctx.strokeStyle = '#222'; ctx.stroke();
-
-    // 골인 지점 인자한 할머니
-    ctx.fillStyle = '#ffd8a8';
-    ctx.beginPath(); ctx.arc(820, 270, 18, 0, Math.PI*2); ctx.fill();
-    ctx.strokeStyle = '#5c3d2e'; ctx.stroke();
-    ctx.fillStyle = '#5c3d2e';
-    ctx.beginPath(); ctx.arc(820, 274, 8, 0, Math.PI); ctx.fill(); // 미소
-  }
-
-  // 플레이어
+  drawDynamicOverlays();
   drawPlayer(player.x, player.y);
+
+  if (state === 'PAUSE') {
+    ctx.fillStyle = 'rgba(0,0,0,0.5)';
+    ctx.fillRect(0, 0, W, H);
+    ctx.fillStyle = '#fff';
+    ctx.font = 'bold 36px Malgun Gothic';
+    ctx.fillText('일시정지 (P)', W/2 - 110, H/2);
+  }
 }
 
 function loop(ts) {
