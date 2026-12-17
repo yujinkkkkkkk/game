@@ -32,7 +32,7 @@
   #game-wrap {
     position: relative;
     width: 1000px;
-    height: 562px; /* 16:9 비율 */
+    height: 562px;
     border: 2px solid #444;
     box-shadow: 0 12px 30px rgba(0,0,0,0.65);
     background: #fff;
@@ -97,11 +97,11 @@
   <canvas id="canvas" width="1000" height="562"></canvas>
   <div id="toast" class="hidden"></div>
 
-  <!-- 게임 방법 팝업 -->
   <div id="howto-screen" class="overlay hidden">
     <h1>게임 방법</h1>
     <p>
       • 마우스를 <b>START</b> 영역에 올리면 플레이가 시작됩니다.<br>
+      • 마우스 방향으로 <b>김대리가 이동하며 배경(카메라)이 함께 스크롤</b>됩니다.<br>
       • <b>1단계</b>: 팀장·부장 시선을 피해 오른쪽 아래 엘리베이터로 탈출<br>
       • <b>2단계</b>: 전화벨이 울릴 땐 파티션 뒤에 숨고, 카드키 → 회전문 타이밍 탈출<br>
       • <b>3단계</b>: 단소살인마를 피해 빈 좌석에 5초 이내 착석, <b>시골역</b>일 때만 하차<br>
@@ -112,7 +112,6 @@
     <button class="btn" onclick="closeHowto()">닫기</button>
   </div>
 
-  <!-- 탈락 화면 -->
   <div id="fail-screen" class="overlay hidden">
     <h1 style="color:#ff6b6b;">탈락! 다시 회사로...</h1>
     <p id="fail-reason">들켰습니다.</p>
@@ -128,12 +127,16 @@ const canvas = document.getElementById('canvas');
 const ctx = canvas.getContext('2d');
 const W = 1000, H = 562;
 
+// 월드(배경 이미지) 확대 배율 - 이 배율 덕분에 배경이 카메라처럼 같이 움직임
+const ZOOM = 1.55;
+const WORLD_W = W;
+const WORLD_H = H;
+
 const stageInfoEl = document.getElementById('stage-info');
 const extraInfoEl = document.getElementById('extra-info');
 const timeInfoEl = document.getElementById('time-info');
 const toastEl = document.getElementById('toast');
 
-// GitHub 원본 이미지 URL 적용
 const imgFiles = {
   opening: 'https://github.com/yujinkkkkkkk/game/blob/main/%EC%98%A4%ED%94%84%EB%8B%9D.webp?raw=true',
   s1: 'https://github.com/yujinkkkkkkk/game/blob/main/1%EB%8B%A8%EA%B3%84.png?raw=true',
@@ -150,29 +153,29 @@ for (const [k, src] of Object.entries(imgFiles)) {
   imgs[k] = im;
 }
 
-// 상태
-let state = 'OPENING'; // OPENING, WAIT_START, PLAY, PAUSE, FAIL, ENDING
+let state = 'OPENING';
 let stage = 1;
 let totalTime = 0;
 let stageTimer = 0;
 let lastTime = 0;
 
-const mouse = { x: 100, y: 200 };
+// 화면 마우스 좌표 & 월드 플레이어 좌표 & 카메라 좌표
+const mouseScreen = { x: W / 2, y: H / 2 };
 const player = { x: 100, y: 200, r: 11 };
+const cam = { x: 0, y: 0 };
 
-// 스테이지별 판정 영역
 let startZone = { x: 0, y: 0, w: 100, h: 100 };
 let exitZone = { x: 0, y: 0, w: 100, h: 100 };
 let walls = [];
 
-// 2단계 변수
+// 2단계
 let s2PhoneRinging = false;
 let s2PhoneCycle = 0;
 let s2GatePassed = false;
 let s2Guard = { x: 370, y: 315, vx: 95, vy: 65, r: 22 };
 let s2DoorAngle = 0;
 
-// 3단계 변수
+// 3단계
 let s3Station = '회사역';
 let s3StationTimer = 0;
 let s3SittingTime = 0;
@@ -180,7 +183,7 @@ let s3IsSitting = false;
 let s3Villain = { x: 485, y: 310, vx: 90, vy: 45, r: 18 };
 let s3Seats = [];
 
-// 5단계 변수
+// 5단계
 let s5DogBarking = false;
 let s5DogCycle = 0;
 
@@ -202,6 +205,27 @@ function goOpening() {
 
 function closeHowto() {
   document.getElementById('howto-screen').classList.add('hidden');
+}
+
+function updateCamera(instant = false) {
+  const viewW = W / ZOOM;
+  const viewH = H / ZOOM;
+  const targetX = Math.max(0, Math.min(WORLD_W - viewW, player.x - viewW / 2));
+  const targetY = Math.max(0, Math.min(WORLD_H - viewH, player.y - viewH / 2));
+  if (instant) {
+    cam.x = targetX;
+    cam.y = targetY;
+  } else {
+    cam.x += (targetX - cam.x) * 0.14;
+    cam.y += (targetY - cam.y) * 0.14;
+  }
+}
+
+function screenToWorld(sx, sy) {
+  return {
+    x: cam.x + sx / ZOOM,
+    y: cam.y + sy / ZOOM
+  };
 }
 
 function initStage(n) {
@@ -277,6 +301,7 @@ function initStage(n) {
 
   player.x = startZone.x + startZone.w / 2;
   player.y = startZone.y + startZone.h / 2;
+  updateCamera(true);
   state = 'WAIT_START';
   showToast('START 영역에 마우스를 올리면 출발합니다!');
 }
@@ -303,20 +328,18 @@ function nextStage() {
   }
 }
 
-// 마우스 이동
 canvas.addEventListener('mousemove', e => {
   const rect = canvas.getBoundingClientRect();
-  mouse.x = (e.clientX - rect.left) * (W / rect.width);
-  mouse.y = (e.clientY - rect.top) * (H / rect.height);
+  mouseScreen.x = (e.clientX - rect.left) * (W / rect.width);
+  mouseScreen.y = (e.clientY - rect.top) * (H / rect.height);
 });
 
-// 오프닝 / 엔딩 클릭
 canvas.addEventListener('click', () => {
   if (state === 'OPENING') {
-    if (mouse.x >= 315 && mouse.x <= 485 && mouse.y >= 460 && mouse.y <= 525) {
+    if (mouseScreen.x >= 315 && mouseScreen.x <= 485 && mouseScreen.y >= 460 && mouseScreen.y <= 525) {
       totalTime = 0;
       initStage(1);
-    } else if (mouse.x >= 505 && mouse.x <= 685 && mouse.y >= 460 && mouse.y <= 525) {
+    } else if (mouseScreen.x >= 505 && mouseScreen.x <= 685 && mouseScreen.y >= 460 && mouseScreen.y <= 525) {
       document.getElementById('howto-screen').classList.remove('hidden');
     }
   } else if (state === 'ENDING') {
@@ -324,7 +347,6 @@ canvas.addEventListener('click', () => {
   }
 });
 
-// 일시정지
 window.addEventListener('keydown', e => {
   if (e.key.toLowerCase() === 'p') {
     if (state === 'PLAY') state = 'PAUSE';
@@ -332,7 +354,6 @@ window.addEventListener('keydown', e => {
   }
 });
 
-// 판정 함수
 function inRect(px, py, r) {
   return px >= r.x && px <= r.x + r.w && py >= r.y && py <= r.y + r.h;
 }
@@ -367,26 +388,32 @@ function lineBlocked(x1, y1, x2, y2) {
   return false;
 }
 
-// 업데이트
 function update(dt) {
+  if (state === 'OPENING' || state === 'ENDING' || state === 'FAIL' || state === 'PAUSE') return;
+
+  const mw = screenToWorld(mouseScreen.x, mouseScreen.y);
+
   if (state === 'WAIT_START') {
-    if (inRect(mouse.x, mouse.y, startZone)) {
+    if (inRect(mw.x, mw.y, startZone)) {
       state = 'PLAY';
-      player.x = mouse.x;
-      player.y = mouse.y;
+      player.x = mw.x;
+      player.y = mw.y;
     }
+    updateCamera(false);
     return;
   }
-  if (state !== 'PLAY') return;
 
   totalTime += dt;
   stageTimer += dt;
   timeInfoEl.textContent = `${totalTime.toFixed(1)}초`;
 
-  player.x = mouse.x;
-  player.y = mouse.y;
+  // 마우스 월드 좌표를 따라 부드럽게 이동 -> 카메라(배경)도 같이 스크롤됨
+  player.x += (mw.x - player.x) * 0.28;
+  player.y += (mw.y - player.y) * 0.28;
+  player.x = Math.max(player.r, Math.min(WORLD_W - player.r, player.x));
+  player.y = Math.max(player.r, Math.min(WORLD_H - player.r, player.y));
+  updateCamera(false);
 
-  // 벽/장애물 충돌
   for (const w of walls) {
     if (rectHitCircle(w.x, w.y, w.w, w.h, player.x, player.y, player.r - 3)) {
       fail('벽이나 장애물에 부딪혔습니다!');
@@ -526,7 +553,6 @@ function update(dt) {
   }
 }
 
-// 그리기
 function drawPlayer(x, y) {
   ctx.save();
   ctx.translate(x, y);
@@ -548,6 +574,17 @@ function drawPlayer(x, y) {
     ctx.lineWidth = 3;
     ctx.beginPath(); ctx.arc(0, 0, 18 + Math.sin(stageTimer * 22) * 5, 0, Math.PI*2); ctx.stroke();
   }
+  ctx.restore();
+}
+
+function drawCone(ox, oy, angle, fov, range, color) {
+  ctx.save();
+  ctx.fillStyle = color;
+  ctx.beginPath();
+  ctx.moveTo(ox, oy);
+  ctx.arc(ox, oy, range, angle - fov, angle + fov);
+  ctx.closePath();
+  ctx.fill();
   ctx.restore();
 }
 
@@ -601,17 +638,6 @@ function drawDynamicOverlays() {
   }
 }
 
-function drawCone(ox, oy, angle, fov, range, color) {
-  ctx.save();
-  ctx.fillStyle = color;
-  ctx.beginPath();
-  ctx.moveTo(ox, oy);
-  ctx.arc(ox, oy, range, angle - fov, angle + fov);
-  ctx.closePath();
-  ctx.fill();
-  ctx.restore();
-}
-
 function draw() {
   ctx.clearRect(0, 0, W, H);
 
@@ -624,13 +650,18 @@ function draw() {
     return;
   }
 
+  // 카메라 변환 적용 -> 배경 + 모든 오브젝트 + 플레이어가 함께 움직임
+  ctx.save();
+  ctx.scale(ZOOM, ZOOM);
+  ctx.translate(-cam.x, -cam.y);
+
   const key = 's' + stage;
   if (imgs[key] && imgs[key].complete) {
-    ctx.drawImage(imgs[key], 0, 0, W, H);
+    ctx.drawImage(imgs[key], 0, 0, WORLD_W, WORLD_H);
   }
 
   ctx.strokeStyle = 'rgba(43, 138, 62, 0.75)';
-  ctx.lineWidth = 3;
+  ctx.lineWidth = 2.5;
   ctx.setLineDash([6, 4]);
   ctx.strokeRect(startZone.x, startZone.y, startZone.w, startZone.h);
   ctx.strokeStyle = 'rgba(230, 119, 0, 0.85)';
@@ -639,6 +670,8 @@ function draw() {
 
   drawDynamicOverlays();
   drawPlayer(player.x, player.y);
+
+  ctx.restore();
 
   if (state === 'PAUSE') {
     ctx.fillStyle = 'rgba(0,0,0,0.5)';
