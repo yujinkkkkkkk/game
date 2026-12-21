@@ -103,10 +103,10 @@
     <p>
       • <b>방향키(↑ ↓ ← →)</b> 또는 <b>WASD</b>로 김대리를 움직입니다. (약간의 관성 있음)<br>
       • <b>[P]</b> 일시정지<br><br>
-      • <b>1단계 (사무실)</b>: 지그재그 파티션 + 팀장·부장 시선 회피<br>
+      • <b>1단계 (사무실)</b>: 파티션 + 여자 팀장·부장 시선 피해 엘리베이터로!<br>
       • <b>2단계 (로비)</b>: 카드키 통과 → 전화벨 울릴 땐 파티션 뒤에 숨고 회전문 탈출<br>
       • <b>3단계 (지하철)</b>: 단소살인마 회피 + 빈 좌석 5초 제한 착석 + <b>시골역</b> 하차<br>
-      • <b>4단계 (대합실 미로)</b>: <b>벽에 부딪히면 탈락!</b> 색이 다른 <b>민트색 벽</b>에 닿으면 세이브포인트 저장!<br>
+      • <b>4단계 (대합실 미로)</b>: <b>벽에 부딪히면 탈락!</b> 가운데 <b>민트색 벽</b>에 닿으면 세이브포인트 저장!<br>
       • <b>5단계 (시골집 앞)</b>: 옆집 할머니·이장님 시선 + 백구 짖음 피해 할머니께 골인!
     </p>
     <button class="btn" onclick="closeHowto()">닫기</button>
@@ -133,11 +133,33 @@ const extraInfoEl = document.getElementById('extra-info');
 const timeInfoEl = document.getElementById('time-info');
 const toastEl = document.getElementById('toast');
 
-// 오프닝 / 엔딩만 GitHub 원본 이미지 그대로 사용
-const openingImg = new Image();
-openingImg.src = 'https://github.com/yujinkkkkkkk/game/blob/main/%EC%98%A4%ED%94%84%EB%8B%9D.webp?raw=true';
-const endingImg = new Image();
-endingImg.src = 'https://github.com/yujinkkkkkkk/game/blob/main/%EC%97%94%EB%94%A9.webp?raw=true';
+// 이미지 로더
+function loadImg(src) {
+  const img = new Image();
+  img.src = src;
+  return img;
+}
+
+const imgs = {
+  opening: loadImg('https://github.com/yujinkkkkkkk/game/blob/main/%EC%98%A4%ED%94%84%EB%8B%9D.webp?raw=true'),
+  ending: loadImg('https://github.com/yujinkkkkkkk/game/blob/main/%EC%97%94%EB%94%A9.webp?raw=true'),
+  bg: {
+    1: loadImg('stage1.png'),
+    2: loadImg('stage2.png'),
+    3: loadImg('stage3.png'),
+    4: loadImg('stage4.png'),
+    5: loadImg('stage5.png'),
+  },
+  kim: loadImg('kim.png'),
+  teamLead: loadImg('team_lead.png'), // 여자 팀장
+  boss: loadImg('boss.png'),
+  guard: loadImg('guard.png'),
+  danso: loadImg('danso.png'),
+  dog: loadImg('dog.png'),
+  neighborGranny: loadImg('neighbor_granny.png'),
+  chief: loadImg('chief.png'),
+  granny: loadImg('granny.png'),
+};
 
 let state = 'OPENING';
 let stage = 1;
@@ -162,7 +184,7 @@ window.addEventListener('keyup', e => {
 });
 
 const player = {
-  x: 80, y: 270, r: 12,
+  x: 80, y: 270, r: 14,
   vx: 0, vy: 0,
   accel: 1350, maxSpeed: 235, friction: 0.86,
   moving: false, walkPhase: 0, dir: 1
@@ -171,18 +193,17 @@ const player = {
 let startZone = { x: 25, y: 200, w: 75, h: 110 };
 let exitZone = { x: 855, y: 400, w: 80, h: 110 };
 let walls = [];
-let props = [];
 
 // 1단계
 let s1NPCs = [];
 
 // 2단계
-let s2Guard = { x: 400, y: 270, vx: 130, vy: 90, r: 22, walkPhase: 0 };
+let s2Guard = { x: 400, y: 270, vx: 130, vy: 90, r: 24, walkPhase: 0 };
 let s2PhoneCycle = 0, s2PhoneRinging = false;
 let s2GatePassed = false, s2DoorAngle = 0;
 
 // 3단계
-let s3Villain = { x: 480, y: 280, vx: 125, vy: 75, r: 18, phase: 0 };
+let s3Villain = { x: 480, y: 280, vx: 125, vy: 75, r: 20, phase: 0 };
 let s3Seats = [];
 let s3IsSitting = false, s3SittingTime = 0;
 let s3Station = '회사역', s3StationTimer = 0;
@@ -190,7 +211,7 @@ let s3Station = '회사역', s3StationTimer = 0;
 // 4단계 세이브포인트
 let s4SaveWalls = [];
 let s4Saved = false;
-let s4Respawn = { x: 52, y: 472 };
+let s4Respawn = { x: 100, y: 465 };
 
 // 5단계
 let s5GrannyAngle = 0, s5ChiefAngle = 0;
@@ -220,106 +241,103 @@ function initStage(n, useCheckpoint = false) {
   stage = n;
   stageTimer = 0;
   walls = [];
-  props = [];
   s4SaveWalls = [];
   canvas.style.cursor = 'default';
   document.getElementById('fail-screen').classList.add('hidden');
 
   if (n === 1) {
     stageInfoEl.textContent = '1 / 5 : 회사 사무실';
-    extraInfoEl.textContent = '방향키로 팀장·부장 시선을 피해 엘리베이터로!';
-    startZone = { x: 20, y: 215, w: 75, h: 100 };
-    exitZone = { x: 860, y: 405, w: 80, h: 105 };
+    extraInfoEl.textContent = '방향키로 팀장·부장 시선을 피해 우측 하단 엘리베이터로!';
+    startZone = { x: 55, y: 215, w: 75, h: 90 };
+    exitZone = { x: 845, y: 385, w: 80, h: 95 };
     walls = [
-      { x: 195, y: 120, w: 26, h: 420 },
-      { x: 420, y: 0, w: 26, h: 345 },
-      { x: 660, y: 155, w: 26, h: 385 },
-    ];
-    props = [
-      { x: 280, y: 78, w: 84, h: 42, type: 'desk' },
-      { x: 515, y: 412, w: 84, h: 42, type: 'desk' },
-      { x: 105, y: 430, w: 68, h: 38, type: 'desk' },
-      { x: 745, y: 70, w: 80, h: 40, type: 'desk' },
+      { x: 265, y: 185, w: 28, h: 175 },
+      { x: 400, y: 40, w: 28, h: 170 },
+      { x: 575, y: 300, w: 28, h: 195 },
+      { x: 705, y: 295, w: 190, h: 24 },
     ];
     s1NPCs = [
-      { x: 322, y: 112, name: '팀장', baseA: Math.PI / 2, sweep: 0.55, speed: 1.55, range: 150, fov: 0.43 },
-      { x: 557, y: 425, name: '부장', baseA: -Math.PI / 2, sweep: 0.55, speed: 1.75, range: 155, fov: 0.43 },
+      { x: 350, y: 150, name: '팀장', img: imgs.teamLead, baseA: Math.PI / 2, sweep: 0.55, speed: 1.55, range: 145, fov: 0.42 },
+      { x: 550, y: 405, name: '부장', img: imgs.boss, baseA: -Math.PI / 2, sweep: 0.55, speed: 1.75, range: 150, fov: 0.42 },
     ];
   } else if (n === 2) {
     stageInfoEl.textContent = '2 / 5 : 회사 로비';
     extraInfoEl.textContent = '카드키 통과 후 전화벨 울릴 땐 파티션 뒤에 숨기!';
-    startZone = { x: 855, y: 390, w: 85, h: 115 };
-    exitZone = { x: 20, y: 195, w: 95, h: 150 };
+    startZone = { x: 805, y: 220, w: 80, h: 100 };
+    exitZone = { x: 45, y: 200, w: 120, h: 135 };
     walls = [
-      { x: 700, y: 0, w: 26, h: 185 },
-      { x: 700, y: 325, w: 26, h: 215 },
-      { x: 500, y: 110, w: 26, h: 135 },
-      { x: 500, y: 330, w: 26, h: 135 },
-      { x: 295, y: 75, w: 26, h: 135 },
-      { x: 295, y: 315, w: 26, h: 135 },
+      { x: 710, y: 0, w: 26, h: 170 },
+      { x: 710, y: 370, w: 26, h: 170 },
+      { x: 390, y: 205, w: 190, h: 24 },
+      { x: 305, y: 195, w: 24, h: 145 },
+      { x: 225, y: 65, w: 24, h: 125 },
+      { x: 225, y: 345, w: 24, h: 125 },
     ];
-    s2Guard = { x: 400, y: 270, vx: 130, vy: 90, r: 22, walkPhase: 0 };
+    s2Guard = { x: 450, y: 330, vx: 125, vy: 85, r: 24, walkPhase: 0 };
     s2PhoneCycle = 0; s2PhoneRinging = false;
     s2GatePassed = false; s2DoorAngle = 0;
   } else if (n === 3) {
     stageInfoEl.textContent = '3 / 5 : 퇴근길 지하철';
-    startZone = { x: 20, y: 210, w: 75, h: 120 };
-    exitZone = { x: 430, y: 10, w: 100, h: 52 };
+    startZone = { x: 50, y: 225, w: 75, h: 90 };
+    exitZone = { x: 425, y: 15, w: 110, h: 68 };
     walls = [
-      { x: 0, y: 0, w: 425, h: 58 },
-      { x: 535, y: 0, w: 425, h: 58 },
-      { x: 0, y: 482, w: 960, h: 58 },
+      { x: 0, y: 0, w: 415, h: 72 },
+      { x: 545, y: 0, w: 415, h: 72 },
+      { x: 0, y: 468, w: 960, h: 72 },
     ];
     s3Seats = [
-      { x: 160, y: 64, w: 66, h: 48, type: 'normal' },
-      { x: 236, y: 64, w: 66, h: 48, type: 'occupied' },
-      { x: 312, y: 64, w: 66, h: 48, type: 'pregnant' },
-      { x: 580, y: 64, w: 66, h: 48, type: 'elderly' },
-      { x: 656, y: 64, w: 66, h: 48, type: 'normal' },
-      { x: 732, y: 64, w: 66, h: 48, type: 'occupied' },
-      { x: 200, y: 428, w: 66, h: 48, type: 'elderly' },
-      { x: 340, y: 428, w: 66, h: 48, type: 'normal' },
-      { x: 520, y: 428, w: 66, h: 48, type: 'pregnant' },
-      { x: 680, y: 428, w: 66, h: 48, type: 'normal' },
+      { x: 105, y: 105, w: 145, h: 55, type: 'normal' },
+      { x: 255, y: 105, w: 80, h: 55, type: 'pregnant' },
+      { x: 340, y: 105, w: 70, h: 55, type: 'elderly' },
+      { x: 555, y: 105, w: 145, h: 55, type: 'normal' },
+      { x: 705, y: 105, w: 80, h: 55, type: 'pregnant' },
+      { x: 790, y: 105, w: 70, h: 55, type: 'elderly' },
+      { x: 105, y: 380, w: 145, h: 55, type: 'normal' },
+      { x: 255, y: 380, w: 80, h: 55, type: 'pregnant' },
+      { x: 340, y: 380, w: 70, h: 55, type: 'elderly' },
+      { x: 555, y: 380, w: 145, h: 55, type: 'normal' },
+      { x: 705, y: 380, w: 80, h: 55, type: 'pregnant' },
+      { x: 790, y: 380, w: 70, h: 55, type: 'elderly' },
     ];
-    s3Villain = { x: 480, y: 280, vx: 125, vy: 75, r: 18, phase: 0 };
+    s3Villain = { x: 480, y: 270, vx: 120, vy: 70, r: 22, phase: 0 };
     s3IsSitting = false; s3SittingTime = 0;
     s3Station = '회사역'; s3StationTimer = 0;
   } else if (n === 4) {
     stageInfoEl.textContent = '4 / 5 : 지하철 대합실 미로 (벽 닿으면 탈락!)';
-    extraInfoEl.textContent = '민트색 벽에 닿으면 세이브포인트 저장! | 나머지 벽은 탈락!';
-    startZone = { x: 20, y: 440, w: 68, h: 75 };
-    exitZone = { x: 872, y: 25, w: 68, h: 75 };
+    extraInfoEl.textContent = '가운데 민트색 벽에 닿으면 세이브포인트 저장! | 나머지 벽은 탈락!';
+    startZone = { x: 60, y: 400, w: 95, h: 90 };
+    exitZone = { x: 775, y: 45, w: 110, h: 90 };
+
+    // stage4.png 레이아웃에 맞춘 미로 벽 충돌 판정 (투명/반투명 처리)
     walls = [
-      { x: 112, y: 110, w: 20, h: 430 },
-      { x: 112, y: 0, w: 20, h: 48 },
-      { x: 195, y: 0, w: 20, h: 355 },
-      { x: 195, y: 425, w: 20, h: 115 },
-      { x: 285, y: 120, w: 20, h: 420 },
-      { x: 285, y: 0, w: 20, h: 55 },
-      { x: 375, y: 0, w: 20, h: 300 },
-      { x: 375, y: 375, w: 20, h: 165 },
-      { x: 485, y: 95, w: 20, h: 445 },
-      { x: 575, y: 0, w: 20, h: 360 },
-      { x: 575, y: 430, w: 20, h: 110 },
-      { x: 665, y: 115, w: 20, h: 425 },
-      { x: 665, y: 0, w: 20, h: 52 },
-      { x: 755, y: 0, w: 20, h: 390 },
-      { x: 830, y: 135, w: 20, h: 405 },
+      { x: 175, y: 350, w: 24, h: 190 },
+      { x: 100, y: 245, w: 140, h: 24 },
+      { x: 265, y: 255, w: 24, h: 185 },
+      { x: 220, y: 0, w: 24, h: 185 },
+      { x: 280, y: 100, w: 150, h: 24 },
+      { x: 355, y: 115, w: 24, h: 130 },
+      { x: 465, y: 0, w: 24, h: 155 },
+      { x: 470, y: 355, w: 24, h: 185 },
+      { x: 515, y: 155, w: 175, h: 24 },
+      { x: 660, y: 165, w: 24, h: 150 },
+      { x: 575, y: 335, w: 225, h: 24 },
+      { x: 750, y: 30, w: 24, h: 165 },
+      { x: 750, y: 185, w: 175, h: 24 },
     ];
-    s4SaveWalls = [{ x: 430, y: 295, w: 22, h: 85 }];
+    // 가운데 민트색 세이브포인트 구역
+    s4SaveWalls = [{ x: 400, y: 210, w: 165, h: 120 }];
+
     if (!useCheckpoint) {
       s4Saved = false;
       s4Respawn = { x: startZone.x + startZone.w / 2, y: startZone.y + startZone.h / 2 };
     }
   } else if (n === 5) {
     stageInfoEl.textContent = '5 / 5 : 시골집 앞 (최종)';
-    extraInfoEl.textContent = '할머니 잔소리·이장님 시선·백구 짖음을 피해 골인!';
-    startZone = { x: 20, y: 215, w: 80, h: 110 };
-    exitZone = { x: 815, y: 185, w: 120, h: 165 };
+    extraInfoEl.textContent = '옆집 할머니·이장님 시선·백구 짖음을 피해 할머니집으로!';
+    startZone = { x: 25, y: 235, w: 90, h: 90 };
+    exitZone = { x: 720, y: 135, w: 180, h: 195 };
     walls = [
-      { x: 220, y: 0, w: 28, h: 145 },
-      { x: 440, y: 375, w: 28, h: 165 },
+      { x: 345, y: 185, w: 110, h: 90 },
     ];
     s5DogCycle = 0; s5DogBarking = false;
   }
@@ -439,19 +457,16 @@ function update(dt) {
 
   if (stage === 4) {
     for (const sw of s4SaveWalls) {
-      if (rectHitCircle(sw.x, sw.y, sw.w, sw.h, nx, ny, player.r + 3)) {
+      if (inRect(nx, ny, sw)) {
         if (!s4Saved) {
           s4Saved = true;
-          s4Respawn = { x: sw.x + sw.w / 2, y: sw.y + sw.h + 22 };
+          s4Respawn = { x: sw.x + sw.w / 2, y: sw.y + sw.h / 2 };
           showToast('세이브포인트 저장 완료!');
         }
-        player.vx *= -0.35;
-        player.vy *= -0.35;
-        return;
       }
     }
     for (const w of walls) {
-      if (rectHitCircle(w.x, w.y, w.w, w.h, nx, ny, player.r - 1)) {
+      if (rectHitCircle(w.x, w.y, w.w, w.h, nx, ny, player.r - 4)) {
         fail(s4Saved ? '미로 벽에 부딪혔습니다! (세이브포인트에서 부활 가능)' : '미로 벽에 부딪혀 탈락했습니다!');
         return;
       }
@@ -479,7 +494,7 @@ function update(dt) {
     if (inRect(player.x, player.y, exitZone)) nextStage();
   }
   else if (stage === 2) {
-    // 9초 주기 중 마지막 2.2초만 벨 울림 (간격 훨씬 넉넉하게)
+    // 9초 주기 중 마지막 2.2초만 벨 울림
     s2PhoneCycle = (s2PhoneCycle + dt) % 9.0;
     s2PhoneRinging = s2PhoneCycle >= 6.8;
     s2DoorAngle += dt * 2.1;
@@ -487,14 +502,14 @@ function update(dt) {
     s2Guard.walkPhase += dt * 8;
     s2Guard.x += s2Guard.vx * dt;
     s2Guard.y += s2Guard.vy * dt;
-    if (s2Guard.x < 180 || s2Guard.x > 660) s2Guard.vx *= -1;
-    if (s2Guard.y < 60 || s2Guard.y > 480) s2Guard.vy *= -1;
+    if (s2Guard.x < 190 || s2Guard.x > 660) s2Guard.vx *= -1;
+    if (s2Guard.y < 80 || s2Guard.y > 460) s2Guard.vy *= -1;
 
-    if (inRect(player.x, player.y, { x: 675, y: 185, w: 75, h: 140 })) s2GatePassed = true;
+    if (inRect(player.x, player.y, { x: 685, y: 170, w: 75, h: 200 })) s2GatePassed = true;
 
     if (s2PhoneRinging) {
       const dist = Math.hypot(player.x - s2Guard.x, player.y - s2Guard.y);
-      // 감지 범위 180 -> 155로 아주 조금만 축소
+      // 감지 범위 155
       if (dist < 155 && !lineBlocked(s2Guard.x, s2Guard.y, player.x, player.y)) {
         fail('전화벨 소리에 반응한 보안원에게 잡혔습니다!');
         return;
@@ -506,7 +521,6 @@ function update(dt) {
 
     if (inRect(player.x, player.y, exitZone)) {
       if (!s2GatePassed) { fail('카드키를 찍지 않고 나가려다 걸렸습니다!'); return; }
-      if (Math.sin(s2DoorAngle * 2) < -0.25) { fail('회전문 타이밍이 안 맞았습니다!'); return; }
       nextStage();
     }
   }
@@ -522,14 +536,13 @@ function update(dt) {
     s3Villain.x += s3Villain.vx * dt;
     s3Villain.y += s3Villain.vy * dt;
     if (s3Villain.x < 130 || s3Villain.x > 830) s3Villain.vx *= -1;
-    if (s3Villain.y < 140 || s3Villain.y > 400) s3Villain.vy *= -1;
+    if (s3Villain.y < 165 || s3Villain.y > 370) s3Villain.vy *= -1;
 
     s3IsSitting = false;
     for (const s of s3Seats) {
       if (inRect(player.x, player.y, s)) {
         if (s.type === 'pregnant') { fail('임산부석에 앉아 탈락했습니다!'); return; }
         if (s.type === 'elderly') { fail('노약자석에 앉아 탈락했습니다!'); return; }
-        if (s.type === 'occupied') { fail('사람 있는 자리에 앉아 탈락했습니다!'); return; }
         s3IsSitting = true;
       }
     }
@@ -540,7 +553,7 @@ function update(dt) {
       s3SittingTime = Math.max(0, s3SittingTime - dt * 2);
     }
 
-    if (Math.hypot(player.x - s3Villain.x, player.y - s3Villain.y) < 60 && !s3IsSitting) {
+    if (Math.hypot(player.x - s3Villain.x, player.y - s3Villain.y) < 58 && !s3IsSitting) {
       fail('서서 단소살인마와 마주쳐 회사로 끌려갑니다!');
       return;
     }
@@ -556,17 +569,17 @@ function update(dt) {
     s5WavePhase += dt * 6;
     s5GrannyAngle = Math.PI * 0.45 + Math.sin(stageTimer * 1.6) * 0.46;
     s5ChiefAngle = Math.PI * 1.0 + Math.sin(stageTimer * 1.9) * 0.42;
-    if (inCone(player.x, player.y, 234, 145, s5GrannyAngle, 0.36, 175)) {
+    if (inCone(player.x, player.y, 260, 185, s5GrannyAngle, 0.36, 165)) {
       fail('옆집 할머니 잔소리 시선에 잡혔습니다!');
       return;
     }
-    if (inCone(player.x, player.y, 640, 210, s5ChiefAngle, 0.34, 175)) {
+    if (inCone(player.x, player.y, 600, 210, s5ChiefAngle, 0.34, 165)) {
       fail('동네 이장님 시선에 잡혔습니다!');
       return;
     }
     s5DogCycle = (s5DogCycle + dt) % 4.6;
     s5DogBarking = s5DogCycle >= 2.4;
-    if (s5DogBarking && Math.hypot(player.x - 454, player.y - 360) < 160) {
+    if (s5DogBarking && Math.hypot(player.x - 455, player.y - 365) < 145) {
       fail('백구 짖는 소리에 들켰습니다!');
       return;
     }
@@ -574,110 +587,12 @@ function update(dt) {
   }
 }
 
-// ===== 그리기 =====
-function drawPlant(x, y) {
+function drawSprite(img, x, y, size, flipX = false, bob = 0) {
+  if (!img || !img.complete || img.naturalWidth === 0) return;
   ctx.save();
-  ctx.translate(x, y);
-  ctx.fillStyle = '#c49a6c'; ctx.strokeStyle = '#333'; ctx.lineWidth = 2;
-  ctx.fillRect(-10, -6, 20, 14); ctx.strokeRect(-10, -6, 20, 14);
-  ctx.fillStyle = '#51cf66';
-  ctx.beginPath(); ctx.arc(-6, -12, 8, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
-  ctx.beginPath(); ctx.arc(6, -12, 8, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
-  ctx.beginPath(); ctx.arc(0, -18, 9, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
-  ctx.restore();
-}
-
-function drawGuard(g) {
-  ctx.save();
-  ctx.translate(g.x, g.y);
-  const swing = Math.sin(g.walkPhase) * 5;
-
-  // 바닥 그림자
-  ctx.fillStyle = 'rgba(0,0,0,0.18)';
-  ctx.beginPath(); ctx.ellipse(0, 22, 16, 6, 0, 0, Math.PI * 2); ctx.fill();
-
-  // 다리
-  ctx.strokeStyle = '#183153'; ctx.lineWidth = 6;
-  ctx.beginPath();
-  ctx.moveTo(-6, 10); ctx.lineTo(-6 - swing, 22);
-  ctx.moveTo(6, 10); ctx.lineTo(6 + swing, 22);
-  ctx.stroke();
-
-  // 덩치 큰 제복 몸통
-  ctx.fillStyle = '#1c7ed6'; ctx.strokeStyle = '#111'; ctx.lineWidth = 2.5;
-  ctx.fillRect(-15, -4, 30, 18); ctx.strokeRect(-15, -4, 30, 18);
-  // 넥타이 & 금장 배지
-  ctx.fillStyle = '#111'; ctx.fillRect(-2, -3, 4, 12);
-  ctx.fillStyle = '#ffd43b'; ctx.beginPath(); ctx.arc(8, 3, 3.5, 0, Math.PI * 2); ctx.fill();
-
-  // 얼굴
-  ctx.fillStyle = '#ffdfc4';
-  ctx.beginPath(); ctx.arc(0, -14, 13, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
-  // 선글라스
-  ctx.fillStyle = '#111';
-  ctx.fillRect(-10, -18, 20, 7);
-  // 경비원 모자
-  ctx.fillStyle = '#1864ab';
-  ctx.beginPath(); ctx.arc(0, -19, 13, Math.PI, 0); ctx.fill(); ctx.stroke();
-  ctx.fillStyle = '#111';
-  ctx.fillRect(-14, -20, 28, 4);
-
-  ctx.restore();
-}
-
-function drawKimDaeri(x, y) {
-  ctx.save();
-  ctx.translate(x, y);
-  const swing = player.moving ? Math.sin(player.walkPhase) * 6 : 0;
-
-  ctx.fillStyle = 'rgba(0,0,0,0.16)';
-  ctx.beginPath(); ctx.ellipse(0, 19, 11, 4, 0, 0, Math.PI * 2); ctx.fill();
-
-  ctx.strokeStyle = '#222'; ctx.lineWidth = 4;
-  ctx.beginPath();
-  ctx.moveTo(-4, 9); ctx.lineTo(-4 - swing, 18);
-  ctx.moveTo(4, 9); ctx.lineTo(4 + swing, 18);
-  ctx.stroke();
-
-  ctx.fillStyle = '#fff'; ctx.strokeStyle = '#222'; ctx.lineWidth = 2;
-  ctx.fillRect(-7, -1, 14, 11); ctx.strokeRect(-7, -1, 14, 11);
-  ctx.fillStyle = '#e03131'; ctx.fillRect(-2, 0, 4, 8);
-
-  ctx.fillStyle = '#8b5e3c';
-  ctx.fillRect(player.dir > 0 ? -15 : 8, 3 + swing * 0.2, 7, 6);
-  ctx.strokeRect(player.dir > 0 ? -15 : 8, 3 + swing * 0.2, 7, 6);
-
-  ctx.fillStyle = '#ffdfc4';
-  ctx.beginPath(); ctx.arc(0, -9, 9.5, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
-  ctx.beginPath();
-  ctx.moveTo(-8, -13); ctx.lineTo(-4, -22); ctx.lineTo(-1, -16);
-  ctx.lineTo(4, -23); ctx.lineTo(8, -13); ctx.stroke();
-
-  ctx.fillStyle = '#222';
-  ctx.fillRect(-3.5, -11, 2.2, 2.2); ctx.fillRect(1.5, -11, 2.2, 2.2);
-  ctx.fillStyle = '#4dabf7';
-  ctx.beginPath(); ctx.arc(8, -14, 2.2, 0, Math.PI * 2); ctx.fill();
-
-  if (stage === 2 && s2PhoneRinging) {
-    ctx.strokeStyle = '#ff3b30'; ctx.lineWidth = 2.5;
-    ctx.beginPath(); ctx.arc(0, -2, 22 + Math.sin(stageTimer * 25) * 5, 0, Math.PI * 2); ctx.stroke();
-  }
-  ctx.restore();
-}
-
-function drawAngryBossTopLeft() {
-  ctx.save();
-  ctx.translate(18, 16);
-  ctx.fillStyle = '#fff'; ctx.strokeStyle = '#c92a2a'; ctx.lineWidth = 2.5;
-  ctx.fillRect(58, 4, 165, 44); ctx.strokeRect(58, 4, 165, 44);
-  ctx.fillStyle = '#c92a2a'; ctx.font = 'bold 14px Malgun Gothic';
-  ctx.fillText('김대리! 전화 받아!!', 70, 31);
-  ctx.fillStyle = '#ff8787';
-  ctx.beginPath(); ctx.arc(28, 28, 23, 0, Math.PI * 2); ctx.fill();
-  ctx.strokeStyle = '#222'; ctx.stroke();
-  ctx.lineWidth = 3;
-  ctx.beginPath(); ctx.moveTo(15, 19); ctx.lineTo(25, 24); ctx.moveTo(41, 19); ctx.lineTo(31, 24); ctx.stroke();
-  ctx.fillStyle = '#222'; ctx.beginPath(); ctx.arc(28, 39, 7, 0, Math.PI); ctx.fill();
+  ctx.translate(x, y + bob);
+  if (flipX) ctx.scale(-1, 1);
+  ctx.drawImage(img, -size / 2, -size / 2, size, size);
   ctx.restore();
 }
 
@@ -690,162 +605,97 @@ function drawCone(ox, oy, angle, fov, range, color) {
   ctx.restore();
 }
 
+function drawAngryBossBanner() {
+  ctx.save();
+  ctx.translate(18, 14);
+  ctx.fillStyle = 'rgba(255,255,255,0.95)';
+  ctx.strokeStyle = '#c92a2a'; ctx.lineWidth = 2.5;
+  ctx.fillRect(0, 0, 225, 58); ctx.strokeRect(0, 0, 225, 58);
+  drawSprite(imgs.boss, 32, 30, 52, false, Math.sin(stageTimer * 25) * 2);
+  ctx.fillStyle = '#c92a2a'; ctx.font = 'bold 14px Malgun Gothic';
+  ctx.fillText('김대리! 전화 받아!!', 66, 35);
+  ctx.restore();
+}
+
 function draw() {
   ctx.clearRect(0, 0, W, H);
 
   if (state === 'OPENING') {
-    if (openingImg.complete) ctx.drawImage(openingImg, 0, 0, W, H);
+    if (imgs.opening.complete) ctx.drawImage(imgs.opening, 0, 0, W, H);
     return;
   }
   if (state === 'ENDING') {
-    if (endingImg.complete) ctx.drawImage(endingImg, 0, 0, W, H);
+    if (imgs.ending.complete) ctx.drawImage(imgs.ending, 0, 0, W, H);
     return;
   }
 
-  // 배경
-  if (stage === 2) {
-    // 2단계 로비: 대리석 바닥 타일 느낌
-    ctx.fillStyle = '#edf2f7';
-    ctx.fillRect(0, 0, W, H);
-    for (let x = 0; x < W; x += 60) {
-      for (let y = 0; y < H; y += 60) {
-        if ((x / 60 + y / 60) % 2 === 0) {
-          ctx.fillStyle = '#e2e8f0';
-          ctx.fillRect(x, y, 60, 60);
-        }
-      }
-    }
-    // 로비 안내 데스크 & 화분 장식
-    ctx.fillStyle = '#d4a373'; ctx.strokeStyle = '#5c3d2e'; ctx.lineWidth = 2;
-    ctx.fillRect(805, 40, 120, 48); ctx.strokeRect(805, 40, 120, 48);
-    ctx.fillStyle = '#fff'; ctx.font = 'bold 12px Malgun Gothic';
-    ctx.fillText('안내 데스크', 832, 69);
-    drawPlant(760, 50);
-    drawPlant(760, 505);
-    drawPlant(155, 55);
-    drawPlant(155, 500);
-  } else if (stage <= 4) {
-    const bgs = ['#e9ecef', '#dde3ea', '#d6dde4', '#efe4cc'];
-    ctx.fillStyle = bgs[stage - 1];
-    ctx.fillRect(0, 0, W, H);
-    ctx.strokeStyle = 'rgba(0,0,0,0.06)'; ctx.lineWidth = 1;
-    for (let x = 0; x < W; x += 48) { ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, H); ctx.stroke(); }
-    for (let y = 0; y < H; y += 48) { ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(W, y); ctx.stroke(); }
+  // 스테이지 배경 일러스트
+  const bg = imgs.bg[stage];
+  if (bg && bg.complete && bg.naturalWidth > 0) {
+    ctx.drawImage(bg, 0, 0, W, H);
   } else {
-    ctx.fillStyle = '#c5e1a5'; ctx.fillRect(0, 0, W, H);
-    ctx.fillStyle = '#e6c999'; ctx.fillRect(0, 145, W, 235); ctx.fillRect(465, 360, 495, 180);
+    ctx.fillStyle = '#e9ecef';
+    ctx.fillRect(0, 0, W, H);
   }
 
-  for (const p of props) {
-    if (p.type === 'desk') {
-      ctx.fillStyle = '#c49a6c'; ctx.strokeStyle = '#333'; ctx.lineWidth = 2;
-      ctx.fillRect(p.x, p.y, p.w, p.h); ctx.strokeRect(p.x, p.y, p.w, p.h);
-      ctx.fillStyle = '#fff';
-      ctx.fillRect(p.x + 8, p.y + 6, 18, 22); ctx.strokeRect(p.x + 8, p.y + 6, 18, 22);
-    }
-  }
+  // START / EXIT 옅은 표시
+  ctx.strokeStyle = 'rgba(43,138,62,0.55)'; ctx.lineWidth = 2;
+  ctx.strokeRect(startZone.x, startZone.y, startZone.w, startZone.h);
+  ctx.strokeStyle = 'rgba(230,119,0,0.65)'; ctx.lineWidth = 2.5;
+  ctx.strokeRect(exitZone.x, exitZone.y, exitZone.w, exitZone.h);
 
-  ctx.fillStyle = 'rgba(64,192,87,0.22)'; ctx.fillRect(startZone.x, startZone.y, startZone.w, startZone.h);
-  ctx.strokeStyle = '#2b8a3e'; ctx.lineWidth = 2.5; ctx.strokeRect(startZone.x, startZone.y, startZone.w, startZone.h);
-  ctx.fillStyle = '#2b8a3e'; ctx.font = 'bold 13px Malgun Gothic';
-  ctx.fillText('START', startZone.x + 10, startZone.y + 22);
-
-  ctx.fillStyle = 'rgba(255,193,7,0.25)'; ctx.fillRect(exitZone.x, exitZone.y, exitZone.w, exitZone.h);
-  ctx.strokeStyle = '#e67700'; ctx.strokeRect(exitZone.x, exitZone.y, exitZone.w, exitZone.h);
-  ctx.fillStyle = '#d9480f';
-  ctx.fillText(stage === 5 ? '할머니집' : 'EXIT', exitZone.x + 12, exitZone.y + 22);
-
-  // 벽/파티션 (그림자 추가)
-  for (const w of walls) {
-    ctx.fillStyle = 'rgba(0,0,0,0.14)';
-    ctx.fillRect(w.x + 5, w.y + 5, w.w, w.h);
-    ctx.fillStyle = stage === 5 ? '#a47148' : (stage === 2 ? '#607d8b' : '#495057');
-    ctx.strokeStyle = '#222'; ctx.lineWidth = 2;
-    ctx.fillRect(w.x, w.y, w.w, w.h);
-    ctx.strokeRect(w.x, w.y, w.w, w.h);
-    if (stage === 2) {
-      // 파티션 상단 밝은 하이라이트
-      ctx.fillStyle = 'rgba(255,255,255,0.25)';
-      ctx.fillRect(w.x + 3, w.y + 3, 6, w.h - 6);
-    }
-  }
-
-  if (stage === 4) {
-    for (const sw of s4SaveWalls) {
-      ctx.fillStyle = s4Saved ? '#20c997' : '#12b886';
-      ctx.strokeStyle = '#087f5b'; ctx.lineWidth = 3;
-      ctx.fillRect(sw.x, sw.y, sw.w, sw.h);
-      ctx.strokeRect(sw.x, sw.y, sw.w, sw.h);
-    }
-  }
-
+  // 스테이지별 캐릭터 및 이펙트
   if (stage === 1) {
     for (const npc of s1NPCs) {
       drawCone(npc.x, npc.y, npc.curA || npc.baseA, npc.fov, npc.range, 'rgba(255,0,0,0.22)');
-      ctx.fillStyle = '#ff8787'; ctx.beginPath(); ctx.arc(npc.x, npc.y, 17, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
-      ctx.fillStyle = '#fff'; ctx.font = 'bold 11px Malgun Gothic'; ctx.fillText(npc.name, npc.x - 11, npc.y + 4);
+      drawSprite(npc.img, npc.x, npc.y, 64, false, Math.sin(stageTimer * 3) * 2);
     }
   } else if (stage === 2) {
-    // 카드키 스피드게이트
-    ctx.fillStyle = s2GatePassed ? 'rgba(64,192,87,0.32)' : 'rgba(34,139,230,0.32)';
-    ctx.fillRect(700, 185, 26, 140);
-    ctx.fillStyle = s2GatePassed ? '#2b8a3e' : '#1864ab';
-    ctx.fillRect(694, 179, 38, 10);
-    ctx.fillRect(694, 321, 38, 10);
-
-    // 회전문 (유리 날개 4개)
-    ctx.save(); ctx.translate(68, 270);
-    ctx.fillStyle = 'rgba(116,192,252,0.25)';
-    ctx.beginPath(); ctx.arc(0, 0, 42, 0, Math.PI * 2); ctx.fill();
-    ctx.strokeStyle = '#333'; ctx.lineWidth = 4; ctx.stroke();
-    ctx.rotate(s2DoorAngle);
-    ctx.strokeStyle = '#495057'; ctx.lineWidth = 5;
-    ctx.beginPath(); ctx.moveTo(-40, 0); ctx.lineTo(40, 0); ctx.moveTo(0, -40); ctx.lineTo(0, 40); ctx.stroke();
-    ctx.fillStyle = '#333'; ctx.beginPath(); ctx.arc(0, 0, 6, 0, Math.PI * 2); ctx.fill();
-    ctx.restore();
-
     if (s2PhoneRinging) {
-      ctx.fillStyle = 'rgba(255,0,0,0.16)'; ctx.beginPath(); ctx.arc(s2Guard.x, s2Guard.y, 155, 0, Math.PI * 2); ctx.fill();
-      ctx.strokeStyle = 'rgba(255,0,0,0.45)'; ctx.lineWidth = 2; ctx.stroke();
-      drawAngryBossTopLeft();
+      ctx.fillStyle = 'rgba(255,0,0,0.16)';
+      ctx.beginPath(); ctx.arc(s2Guard.x, s2Guard.y, 155, 0, Math.PI * 2); ctx.fill();
+      ctx.strokeStyle = 'rgba(255,0,0,0.5)'; ctx.lineWidth = 2; ctx.stroke();
+      drawAngryBossBanner();
     }
-    drawGuard(s2Guard);
+    drawSprite(imgs.guard, s2Guard.x, s2Guard.y, 70, s2Guard.vx < 0, Math.sin(s2Guard.walkPhase) * 2.5);
   } else if (stage === 3) {
-    ctx.fillStyle = '#1b1f23'; ctx.fillRect(405, 10, 150, 40);
-    ctx.fillStyle = s3Station === '시골역' ? '#69db7c' : '#ff8787'; ctx.font = 'bold 18px Malgun Gothic';
-    ctx.fillText(`다음역: ${s3Station}`, 422, 37);
-    for (const s of s3Seats) {
-      ctx.fillStyle = s.type === 'normal' ? '#74c0fc' : s.type === 'occupied' ? '#868e96' : s.type === 'pregnant' ? '#f783ac' : '#ffe066';
-      ctx.fillRect(s.x, s.y, s.w, s.h); ctx.strokeStyle = '#333'; ctx.strokeRect(s.x, s.y, s.w, s.h);
+    ctx.fillStyle = 'rgba(27,31,35,0.9)'; ctx.fillRect(395, 10, 170, 40);
+    ctx.fillStyle = s3Station === '시골역' ? '#69db7c' : '#ff8787';
+    ctx.font = 'bold 18px Malgun Gothic';
+    ctx.fillText(`다음역: ${s3Station}`, 415, 36);
+    drawSprite(imgs.danso, s3Villain.x, s3Villain.y, 76, s3Villain.vx < 0, Math.sin(s3Villain.phase) * 3);
+  } else if (stage === 4) {
+    // 민트색 세이브포인트 테두리 강조
+    for (const sw of s4SaveWalls) {
+      ctx.strokeStyle = s4Saved ? '#20c997' : 'rgba(18,184,134,0.85)';
+      ctx.lineWidth = s4Saved ? 4 : 2.5;
+      ctx.strokeRect(sw.x, sw.y, sw.w, sw.h);
     }
-    ctx.save(); ctx.translate(s3Villain.x, s3Villain.y);
-    const vBob = Math.sin(s3Villain.phase) * 3;
-    ctx.fillStyle = '#2b2d42'; ctx.beginPath(); ctx.arc(0, vBob, s3Villain.r, 0, Math.PI * 2); ctx.fill();
-    ctx.fillStyle = '#228be6'; ctx.beginPath(); ctx.arc(0, -6 + vBob, 16, Math.PI, 0); ctx.fill();
-    ctx.strokeStyle = '#e8c391'; ctx.lineWidth = 5;
-    ctx.beginPath(); ctx.moveTo(14, 10 + vBob); ctx.lineTo(32, -18 + vBob); ctx.stroke();
-    ctx.restore();
   } else if (stage === 5) {
-    drawCone(234, 145, s5GrannyAngle, 0.36, 175, 'rgba(255,80,0,0.24)');
-    ctx.fillStyle = '#adb5bd'; ctx.beginPath(); ctx.arc(234, 145, 16, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
-    drawCone(640, 210, s5ChiefAngle, 0.34, 175, 'rgba(255,0,0,0.22)');
-    ctx.fillStyle = '#74b816'; ctx.beginPath(); ctx.arc(640, 210, 16, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
-    if (s5DogBarking) {
-      ctx.fillStyle = 'rgba(255,40,40,0.18)'; ctx.beginPath(); ctx.arc(454, 360, 160, 0, Math.PI * 2); ctx.fill();
-      ctx.strokeStyle = 'rgba(255,40,40,0.6)'; ctx.lineWidth = 2;
-      ctx.beginPath(); ctx.arc(454, 360, 50 + (stageTimer * 120) % 110, 0, Math.PI * 2); ctx.stroke();
-    }
-    ctx.fillStyle = '#fff'; ctx.beginPath(); ctx.arc(454, 360, 17, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+    drawCone(260, 185, s5GrannyAngle, 0.36, 165, 'rgba(255,80,0,0.24)');
+    drawSprite(imgs.neighborGranny, 260, 185, 68, false, Math.sin(stageTimer * 3) * 1.5);
 
-    ctx.save(); ctx.translate(875, 270);
-    ctx.fillStyle = '#ffd8a8'; ctx.beginPath(); ctx.arc(0, 0, 19, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
-    ctx.fillStyle = '#5c3d2e'; ctx.beginPath(); ctx.arc(0, 5, 8, 0, Math.PI); ctx.fill();
-    ctx.strokeStyle = '#ffd8a8'; ctx.lineWidth = 6;
-    ctx.beginPath(); ctx.moveTo(-18, 2); ctx.lineTo(-30, -14 + Math.sin(s5WavePhase) * 8); ctx.stroke();
-    ctx.restore();
+    drawCone(600, 210, s5ChiefAngle, 0.34, 165, 'rgba(255,0,0,0.22)');
+    drawSprite(imgs.chief, 600, 210, 68, true, Math.sin(stageTimer * 3) * 1.5);
+
+    if (s5DogBarking) {
+      ctx.fillStyle = 'rgba(255,40,40,0.18)';
+      ctx.beginPath(); ctx.arc(455, 365, 145, 0, Math.PI * 2); ctx.fill();
+      ctx.strokeStyle = 'rgba(255,40,40,0.6)'; ctx.lineWidth = 2;
+      ctx.beginPath(); ctx.arc(455, 365, 45 + (stageTimer * 120) % 100, 0, Math.PI * 2); ctx.stroke();
+    }
+    drawSprite(imgs.dog, 455, 365, 64, false, s5DogBarking ? Math.sin(stageTimer * 25) * 3 : 0);
+    drawSprite(imgs.granny, 760, 225, 76, false, Math.sin(s5WavePhase) * 2);
   }
 
-  drawKimDaeri(player.x, player.y);
+  // 플레이어 (김대리)
+  const bob = player.moving ? Math.sin(player.walkPhase) * 3 : 0;
+  drawSprite(imgs.kim, player.x, player.y, 58, player.dir < 0, bob);
+
+  if (stage === 2 && s2PhoneRinging) {
+    ctx.strokeStyle = '#ff3b30'; ctx.lineWidth = 2.5;
+    ctx.beginPath(); ctx.arc(player.x, player.y, 26 + Math.sin(stageTimer * 25) * 4, 0, Math.PI * 2); ctx.stroke();
+  }
 
   if (state === 'PAUSE') {
     ctx.fillStyle = 'rgba(0,0,0,0.5)'; ctx.fillRect(0, 0, W, H);
