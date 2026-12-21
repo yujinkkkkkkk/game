@@ -139,7 +139,7 @@ openingImg.src = 'https://github.com/yujinkkkkkkk/game/blob/main/%EC%98%A4%ED%94
 const endingImg = new Image();
 endingImg.src = 'https://github.com/yujinkkkkkkk/game/blob/main/%EC%97%94%EB%94%A9.webp?raw=true';
 
-let state = 'OPENING'; // OPENING, PLAY, PAUSE, FAIL, ENDING
+let state = 'OPENING';
 let stage = 1;
 let totalTime = 0;
 let stageTimer = 0;
@@ -161,7 +161,6 @@ window.addEventListener('keyup', e => {
   keys[e.key.toLowerCase()] = false;
 });
 
-// 플레이어 (김대리) - 관성 적용
 const player = {
   x: 80, y: 270, r: 12,
   vx: 0, vy: 0,
@@ -172,13 +171,13 @@ const player = {
 let startZone = { x: 25, y: 200, w: 75, h: 110 };
 let exitZone = { x: 855, y: 400, w: 80, h: 110 };
 let walls = [];
-let props = []; // 책상, 서류 더미 등 장식 소품
+let props = [];
 
 // 1단계
 let s1NPCs = [];
 
 // 2단계
-let s2Guard = { x: 400, y: 270, vx: 135, vy: 95, r: 24 };
+let s2Guard = { x: 400, y: 270, vx: 130, vy: 90, r: 22, walkPhase: 0 };
 let s2PhoneCycle = 0, s2PhoneRinging = false;
 let s2GatePassed = false, s2DoorAngle = 0;
 
@@ -189,7 +188,7 @@ let s3IsSitting = false, s3SittingTime = 0;
 let s3Station = '회사역', s3StationTimer = 0;
 
 // 4단계 세이브포인트
-let s4SaveWalls = []; // 색이 다른 세이브포인트 벽
+let s4SaveWalls = [];
 let s4Saved = false;
 let s4Respawn = { x: 52, y: 472 };
 
@@ -236,7 +235,6 @@ function initStage(n, useCheckpoint = false) {
       { x: 420, y: 0, w: 26, h: 345 },
       { x: 660, y: 155, w: 26, h: 385 },
     ];
-    // 사무실 책상·서류 소품
     props = [
       { x: 280, y: 78, w: 84, h: 42, type: 'desk' },
       { x: 515, y: 412, w: 84, h: 42, type: 'desk' },
@@ -260,7 +258,7 @@ function initStage(n, useCheckpoint = false) {
       { x: 295, y: 75, w: 26, h: 135 },
       { x: 295, y: 315, w: 26, h: 135 },
     ];
-    s2Guard = { x: 400, y: 270, vx: 135, vy: 95, r: 24 };
+    s2Guard = { x: 400, y: 270, vx: 130, vy: 90, r: 22, walkPhase: 0 };
     s2PhoneCycle = 0; s2PhoneRinging = false;
     s2GatePassed = false; s2DoorAngle = 0;
   } else if (n === 3) {
@@ -292,20 +290,15 @@ function initStage(n, useCheckpoint = false) {
     extraInfoEl.textContent = '민트색 벽에 닿으면 세이브포인트 저장! | 나머지 벽은 탈락!';
     startZone = { x: 20, y: 440, w: 68, h: 75 };
     exitZone = { x: 872, y: 25, w: 68, h: 75 };
-
-    // 일반 미로 벽 (부딪히면 탈락)
     walls = [
-      // 좌측 초반 구간
       { x: 112, y: 110, w: 20, h: 430 },
       { x: 112, y: 0, w: 20, h: 48 },
       { x: 195, y: 0, w: 20, h: 355 },
       { x: 195, y: 425, w: 20, h: 115 },
-      // 중앙 미로 구간
       { x: 285, y: 120, w: 20, h: 420 },
       { x: 285, y: 0, w: 20, h: 55 },
       { x: 375, y: 0, w: 20, h: 300 },
       { x: 375, y: 375, w: 20, h: 165 },
-      // 세이브포인트 이후 우측 좁은 미로
       { x: 485, y: 95, w: 20, h: 445 },
       { x: 575, y: 0, w: 20, h: 360 },
       { x: 575, y: 430, w: 20, h: 110 },
@@ -314,12 +307,7 @@ function initStage(n, useCheckpoint = false) {
       { x: 755, y: 0, w: 20, h: 390 },
       { x: 830, y: 135, w: 20, h: 405 },
     ];
-
-    // 다른 벽과 색이 다른 세이브포인트 벽 (민트색)
-    s4SaveWalls = [
-      { x: 430, y: 295, w: 22, h: 85 }
-    ];
-
+    s4SaveWalls = [{ x: 430, y: 295, w: 22, h: 85 }];
     if (!useCheckpoint) {
       s4Saved = false;
       s4Respawn = { x: startZone.x + startZone.w / 2, y: startZone.y + startZone.h / 2 };
@@ -372,7 +360,6 @@ function nextStage() {
   }
 }
 
-// 오프닝·엔딩 클릭
 canvas.addEventListener('mousemove', e => {
   const rect = canvas.getBoundingClientRect();
   mouse.x = (e.clientX - rect.left) * (W / rect.width);
@@ -391,7 +378,6 @@ canvas.addEventListener('click', () => {
   }
 });
 
-// 판정 유틸
 function inRect(px, py, r) {
   return px >= r.x && px <= r.x + r.w && py >= r.y && py <= r.y + r.h;
 }
@@ -425,7 +411,6 @@ function update(dt) {
   stageTimer += dt;
   timeInfoEl.textContent = `${totalTime.toFixed(1)}초`;
 
-  // 방향키 관성 이동
   let ax = 0, ay = 0;
   if (keys['arrowleft'] || keys['a']) ax -= 1;
   if (keys['arrowright'] || keys['d']) ax += 1;
@@ -452,9 +437,7 @@ function update(dt) {
   const nx = Math.max(player.r, Math.min(W - player.r, player.x + player.vx * dt));
   const ny = Math.max(player.r, Math.min(H - player.r, player.y + player.vy * dt));
 
-  // 4단계는 벽에 부딪히면 즉시 탈락 & 민트색 벽은 세이브포인트
   if (stage === 4) {
-    // 세이브포인트 벽 체크
     for (const sw of s4SaveWalls) {
       if (rectHitCircle(sw.x, sw.y, sw.w, sw.h, nx, ny, player.r + 3)) {
         if (!s4Saved) {
@@ -462,13 +445,11 @@ function update(dt) {
           s4Respawn = { x: sw.x + sw.w / 2, y: sw.y + sw.h + 22 };
           showToast('세이브포인트 저장 완료!');
         }
-        // 살짝 튕겨내기
         player.vx *= -0.35;
         player.vy *= -0.35;
         return;
       }
     }
-    // 일반 벽 충돌 -> 탈락
     for (const w of walls) {
       if (rectHitCircle(w.x, w.y, w.w, w.h, nx, ny, player.r - 1)) {
         fail(s4Saved ? '미로 벽에 부딪혔습니다! (세이브포인트에서 부활 가능)' : '미로 벽에 부딪혀 탈락했습니다!');
@@ -487,7 +468,6 @@ function update(dt) {
     if (!hitY) player.y = ny; else player.vy *= -0.2;
   }
 
-  // 스테이지별 로직
   if (stage === 1) {
     for (const npc of s1NPCs) {
       npc.curA = npc.baseA + Math.sin(stageTimer * npc.speed) * npc.sweep;
@@ -499,10 +479,12 @@ function update(dt) {
     if (inRect(player.x, player.y, exitZone)) nextStage();
   }
   else if (stage === 2) {
-    s2PhoneCycle = (s2PhoneCycle + dt) % 6.5;
-    s2PhoneRinging = s2PhoneCycle >= 3.5;
+    // 9초 주기 중 마지막 2.2초만 벨 울림 (간격 훨씬 넉넉하게)
+    s2PhoneCycle = (s2PhoneCycle + dt) % 9.0;
+    s2PhoneRinging = s2PhoneCycle >= 6.8;
     s2DoorAngle += dt * 2.1;
 
+    s2Guard.walkPhase += dt * 8;
     s2Guard.x += s2Guard.vx * dt;
     s2Guard.y += s2Guard.vy * dt;
     if (s2Guard.x < 180 || s2Guard.x > 660) s2Guard.vx *= -1;
@@ -512,7 +494,8 @@ function update(dt) {
 
     if (s2PhoneRinging) {
       const dist = Math.hypot(player.x - s2Guard.x, player.y - s2Guard.y);
-      if (dist < 180 && !lineBlocked(s2Guard.x, s2Guard.y, player.x, player.y)) {
+      // 감지 범위 180 -> 155로 아주 조금만 축소
+      if (dist < 155 && !lineBlocked(s2Guard.x, s2Guard.y, player.x, player.y)) {
         fail('전화벨 소리에 반응한 보안원에게 잡혔습니다!');
         return;
       }
@@ -592,10 +575,63 @@ function update(dt) {
 }
 
 // ===== 그리기 =====
+function drawPlant(x, y) {
+  ctx.save();
+  ctx.translate(x, y);
+  ctx.fillStyle = '#c49a6c'; ctx.strokeStyle = '#333'; ctx.lineWidth = 2;
+  ctx.fillRect(-10, -6, 20, 14); ctx.strokeRect(-10, -6, 20, 14);
+  ctx.fillStyle = '#51cf66';
+  ctx.beginPath(); ctx.arc(-6, -12, 8, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+  ctx.beginPath(); ctx.arc(6, -12, 8, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+  ctx.beginPath(); ctx.arc(0, -18, 9, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+  ctx.restore();
+}
+
+function drawGuard(g) {
+  ctx.save();
+  ctx.translate(g.x, g.y);
+  const swing = Math.sin(g.walkPhase) * 5;
+
+  // 바닥 그림자
+  ctx.fillStyle = 'rgba(0,0,0,0.18)';
+  ctx.beginPath(); ctx.ellipse(0, 22, 16, 6, 0, 0, Math.PI * 2); ctx.fill();
+
+  // 다리
+  ctx.strokeStyle = '#183153'; ctx.lineWidth = 6;
+  ctx.beginPath();
+  ctx.moveTo(-6, 10); ctx.lineTo(-6 - swing, 22);
+  ctx.moveTo(6, 10); ctx.lineTo(6 + swing, 22);
+  ctx.stroke();
+
+  // 덩치 큰 제복 몸통
+  ctx.fillStyle = '#1c7ed6'; ctx.strokeStyle = '#111'; ctx.lineWidth = 2.5;
+  ctx.fillRect(-15, -4, 30, 18); ctx.strokeRect(-15, -4, 30, 18);
+  // 넥타이 & 금장 배지
+  ctx.fillStyle = '#111'; ctx.fillRect(-2, -3, 4, 12);
+  ctx.fillStyle = '#ffd43b'; ctx.beginPath(); ctx.arc(8, 3, 3.5, 0, Math.PI * 2); ctx.fill();
+
+  // 얼굴
+  ctx.fillStyle = '#ffdfc4';
+  ctx.beginPath(); ctx.arc(0, -14, 13, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+  // 선글라스
+  ctx.fillStyle = '#111';
+  ctx.fillRect(-10, -18, 20, 7);
+  // 경비원 모자
+  ctx.fillStyle = '#1864ab';
+  ctx.beginPath(); ctx.arc(0, -19, 13, Math.PI, 0); ctx.fill(); ctx.stroke();
+  ctx.fillStyle = '#111';
+  ctx.fillRect(-14, -20, 28, 4);
+
+  ctx.restore();
+}
+
 function drawKimDaeri(x, y) {
   ctx.save();
   ctx.translate(x, y);
   const swing = player.moving ? Math.sin(player.walkPhase) * 6 : 0;
+
+  ctx.fillStyle = 'rgba(0,0,0,0.16)';
+  ctx.beginPath(); ctx.ellipse(0, 19, 11, 4, 0, 0, Math.PI * 2); ctx.fill();
 
   ctx.strokeStyle = '#222'; ctx.lineWidth = 4;
   ctx.beginPath();
@@ -666,12 +702,32 @@ function draw() {
     return;
   }
 
-  // 갈수록 따뜻해지는 배경 색채
-  const bgs = ['#e9ecef', '#dde3ea', '#d6dde4', '#efe4cc', '#f6e7be'];
-  ctx.fillStyle = bgs[stage - 1];
-  ctx.fillRect(0, 0, W, H);
-
-  if (stage <= 4) {
+  // 배경
+  if (stage === 2) {
+    // 2단계 로비: 대리석 바닥 타일 느낌
+    ctx.fillStyle = '#edf2f7';
+    ctx.fillRect(0, 0, W, H);
+    for (let x = 0; x < W; x += 60) {
+      for (let y = 0; y < H; y += 60) {
+        if ((x / 60 + y / 60) % 2 === 0) {
+          ctx.fillStyle = '#e2e8f0';
+          ctx.fillRect(x, y, 60, 60);
+        }
+      }
+    }
+    // 로비 안내 데스크 & 화분 장식
+    ctx.fillStyle = '#d4a373'; ctx.strokeStyle = '#5c3d2e'; ctx.lineWidth = 2;
+    ctx.fillRect(805, 40, 120, 48); ctx.strokeRect(805, 40, 120, 48);
+    ctx.fillStyle = '#fff'; ctx.font = 'bold 12px Malgun Gothic';
+    ctx.fillText('안내 데스크', 832, 69);
+    drawPlant(760, 50);
+    drawPlant(760, 505);
+    drawPlant(155, 55);
+    drawPlant(155, 500);
+  } else if (stage <= 4) {
+    const bgs = ['#e9ecef', '#dde3ea', '#d6dde4', '#efe4cc'];
+    ctx.fillStyle = bgs[stage - 1];
+    ctx.fillRect(0, 0, W, H);
     ctx.strokeStyle = 'rgba(0,0,0,0.06)'; ctx.lineWidth = 1;
     for (let x = 0; x < W; x += 48) { ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, H); ctx.stroke(); }
     for (let y = 0; y < H; y += 48) { ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(W, y); ctx.stroke(); }
@@ -680,7 +736,6 @@ function draw() {
     ctx.fillStyle = '#e6c999'; ctx.fillRect(0, 145, W, 235); ctx.fillRect(465, 360, 495, 180);
   }
 
-  // 책상·서류 더미 소품
   for (const p of props) {
     if (p.type === 'desk') {
       ctx.fillStyle = '#c49a6c'; ctx.strokeStyle = '#333'; ctx.lineWidth = 2;
@@ -690,34 +745,40 @@ function draw() {
     }
   }
 
-  // START / EXIT 구역
   ctx.fillStyle = 'rgba(64,192,87,0.22)'; ctx.fillRect(startZone.x, startZone.y, startZone.w, startZone.h);
   ctx.strokeStyle = '#2b8a3e'; ctx.lineWidth = 2.5; ctx.strokeRect(startZone.x, startZone.y, startZone.w, startZone.h);
   ctx.fillStyle = '#2b8a3e'; ctx.font = 'bold 13px Malgun Gothic';
   ctx.fillText('START', startZone.x + 10, startZone.y + 22);
 
-  ctx.fillStyle = 'rgba(255,193,7,0.3)'; ctx.fillRect(exitZone.x, exitZone.y, exitZone.w, exitZone.h);
+  ctx.fillStyle = 'rgba(255,193,7,0.25)'; ctx.fillRect(exitZone.x, exitZone.y, exitZone.w, exitZone.h);
   ctx.strokeStyle = '#e67700'; ctx.strokeRect(exitZone.x, exitZone.y, exitZone.w, exitZone.h);
   ctx.fillStyle = '#d9480f';
   ctx.fillText(stage === 5 ? '할머니집' : 'EXIT', exitZone.x + 12, exitZone.y + 22);
 
-  // 일반 벽
-  ctx.fillStyle = stage === 5 ? '#a47148' : '#495057';
-  ctx.strokeStyle = '#222'; ctx.lineWidth = 2;
-  for (const w of walls) { ctx.fillRect(w.x, w.y, w.w, w.h); ctx.strokeRect(w.x, w.y, w.w, w.h); }
+  // 벽/파티션 (그림자 추가)
+  for (const w of walls) {
+    ctx.fillStyle = 'rgba(0,0,0,0.14)';
+    ctx.fillRect(w.x + 5, w.y + 5, w.w, w.h);
+    ctx.fillStyle = stage === 5 ? '#a47148' : (stage === 2 ? '#607d8b' : '#495057');
+    ctx.strokeStyle = '#222'; ctx.lineWidth = 2;
+    ctx.fillRect(w.x, w.y, w.w, w.h);
+    ctx.strokeRect(w.x, w.y, w.w, w.h);
+    if (stage === 2) {
+      // 파티션 상단 밝은 하이라이트
+      ctx.fillStyle = 'rgba(255,255,255,0.25)';
+      ctx.fillRect(w.x + 3, w.y + 3, 6, w.h - 6);
+    }
+  }
 
-  // 4단계 세이브포인트 벽 (다른 벽과 확연히 다른 민트/에메랄드색)
   if (stage === 4) {
     for (const sw of s4SaveWalls) {
       ctx.fillStyle = s4Saved ? '#20c997' : '#12b886';
-      ctx.strokeStyle = '#087f5b';
-      ctx.lineWidth = 3;
+      ctx.strokeStyle = '#087f5b'; ctx.lineWidth = 3;
       ctx.fillRect(sw.x, sw.y, sw.w, sw.h);
       ctx.strokeRect(sw.x, sw.y, sw.w, sw.h);
     }
   }
 
-  // 스테이지별 애니메이션 오브젝트
   if (stage === 1) {
     for (const npc of s1NPCs) {
       drawCone(npc.x, npc.y, npc.curA || npc.baseA, npc.fov, npc.range, 'rgba(255,0,0,0.22)');
@@ -725,21 +786,30 @@ function draw() {
       ctx.fillStyle = '#fff'; ctx.font = 'bold 11px Malgun Gothic'; ctx.fillText(npc.name, npc.x - 11, npc.y + 4);
     }
   } else if (stage === 2) {
-    ctx.fillStyle = s2GatePassed ? 'rgba(64,192,87,0.35)' : 'rgba(34,139,230,0.35)';
+    // 카드키 스피드게이트
+    ctx.fillStyle = s2GatePassed ? 'rgba(64,192,87,0.32)' : 'rgba(34,139,230,0.32)';
     ctx.fillRect(700, 185, 26, 140);
+    ctx.fillStyle = s2GatePassed ? '#2b8a3e' : '#1864ab';
+    ctx.fillRect(694, 179, 38, 10);
+    ctx.fillRect(694, 321, 38, 10);
+
+    // 회전문 (유리 날개 4개)
     ctx.save(); ctx.translate(68, 270);
-    ctx.strokeStyle = '#333'; ctx.lineWidth = 4;
-    ctx.beginPath(); ctx.arc(0, 0, 38, 0, Math.PI * 2); ctx.stroke();
+    ctx.fillStyle = 'rgba(116,192,252,0.25)';
+    ctx.beginPath(); ctx.arc(0, 0, 42, 0, Math.PI * 2); ctx.fill();
+    ctx.strokeStyle = '#333'; ctx.lineWidth = 4; ctx.stroke();
     ctx.rotate(s2DoorAngle);
-    ctx.beginPath(); ctx.moveTo(-36, 0); ctx.lineTo(36, 0); ctx.moveTo(0, -36); ctx.lineTo(0, 36); ctx.stroke();
+    ctx.strokeStyle = '#495057'; ctx.lineWidth = 5;
+    ctx.beginPath(); ctx.moveTo(-40, 0); ctx.lineTo(40, 0); ctx.moveTo(0, -40); ctx.lineTo(0, 40); ctx.stroke();
+    ctx.fillStyle = '#333'; ctx.beginPath(); ctx.arc(0, 0, 6, 0, Math.PI * 2); ctx.fill();
     ctx.restore();
+
     if (s2PhoneRinging) {
-      ctx.fillStyle = 'rgba(255,0,0,0.18)'; ctx.beginPath(); ctx.arc(s2Guard.x, s2Guard.y, 180, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = 'rgba(255,0,0,0.16)'; ctx.beginPath(); ctx.arc(s2Guard.x, s2Guard.y, 155, 0, Math.PI * 2); ctx.fill();
+      ctx.strokeStyle = 'rgba(255,0,0,0.45)'; ctx.lineWidth = 2; ctx.stroke();
       drawAngryBossTopLeft();
     }
-    ctx.fillStyle = '#1864ab'; ctx.beginPath(); ctx.arc(s2Guard.x, s2Guard.y, s2Guard.r, 0, Math.PI * 2); ctx.fill();
-    ctx.strokeStyle = '#111'; ctx.lineWidth = 3; ctx.stroke();
-    ctx.fillStyle = '#111'; ctx.fillRect(s2Guard.x - 11, s2Guard.y - 6, 22, 6);
+    drawGuard(s2Guard);
   } else if (stage === 3) {
     ctx.fillStyle = '#1b1f23'; ctx.fillRect(405, 10, 150, 40);
     ctx.fillStyle = s3Station === '시골역' ? '#69db7c' : '#ff8787'; ctx.font = 'bold 18px Malgun Gothic';
