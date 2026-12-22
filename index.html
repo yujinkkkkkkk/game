@@ -191,21 +191,57 @@ canvas.playing-cursor {
   justify-content: center;
 }
 
+/* 타이틀 화면: 오프닝 이미지를 가리지 않고 투명 히트박스만 배치 */
 #screen-title {
-  background: rgba(9, 13, 22, 0.12);
+  background: transparent;
   backdrop-filter: none;
-  justify-content: flex-end;
-  padding-bottom: 22px;
-  gap: 12px;
+  padding: 0;
+  display: block;
 }
 
-#screen-title .title-record {
-  background: rgba(15, 23, 42, 0.82);
-  padding: 5px 14px;
-  border-radius: 999px;
-  border: 1px solid rgba(148, 163, 184, 0.35);
-  font-size: 13px;
-  color: #e2e8f0;
+#screen-title.hidden {
+  display: none;
+}
+
+#screen-title .hitbox-btn {
+  position: absolute;
+  background: transparent;
+  border: none;
+  padding: 0;
+  margin: 0;
+  color: transparent;
+  font-size: 0;
+  line-height: 0;
+  box-shadow: none;
+  outline: none;
+  cursor: pointer;
+  z-index: 12;
+}
+
+#screen-title .hitbox-btn:hover,
+#screen-title .hitbox-btn:active {
+  background: transparent;
+  border: none;
+  box-shadow: none;
+  transform: none;
+}
+
+#screen-title .hitbox-btn:focus-visible {
+  outline: 2px solid #38bdf8;
+}
+
+#btn-start {
+  top: 89.5%;
+  left: 32.1%;
+  width: 16.5%;
+  height: 10.5%;
+}
+
+#btn-how {
+  top: 89.5%;
+  left: 51.8%;
+  width: 16.5%;
+  height: 10.5%;
 }
 
 .guide-box {
@@ -233,13 +269,38 @@ canvas.playing-cursor {
   font-size: 12.5px;
   color: #cbd5e1;
   display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+#bottom-rule-bar .rule-row,
+#bottom-rule-bar .record-row {
+  display: flex;
   justify-content: space-between;
+  align-items: center;
   flex-wrap: wrap;
   gap: 8px;
 }
 
+#bottom-rule-bar .record-row {
+  justify-content: flex-end;
+  font-size: 12px;
+  color: #94a3b8;
+  border-top: 1px solid #243045;
+  padding-top: 5px;
+}
+
 #bottom-rule-bar strong {
   color: #34d399;
+}
+
+#bottom-rule-bar .record-row strong {
+  color: #38bdf8;
+}
+
+#btn-reset-save {
+  padding: 2px 8px;
+  font-size: 11px;
 }
 </style>
 </head>
@@ -266,16 +327,10 @@ canvas.playing-cursor {
   <div id="stage-wrapper">
     <canvas id="gameCanvas" width="960" height="540"></canvas>
 
-    <!-- 타이틀 화면 (오프닝 이미지 위에 게임 시작 / 게임 방법 버튼 즉시 표시) -->
+    <!-- 타이틀 화면 (오프닝 이미지 속 게임 시작 / 게임 방법 위치에 투명 클릭 영역만 배치) -->
     <div id="screen-title" class="overlay hidden">
-      <div class="btn-row">
-        <button id="btn-start" class="primary">게임 시작</button>
-        <button id="btn-how">게임 방법</button>
-      </div>
-      <div class="title-record">
-        보존 기록 — 총 탈출 성공: <strong id="title-clears">0</strong>회 | 최단 시간: <strong id="title-best">-</strong>
-        <button id="btn-reset-save" style="margin-left:8px; padding:3px 8px; font-size:11.5px;">기록 초기화</button>
-      </div>
+      <button id="btn-start" class="hitbox-btn" aria-label="게임 시작"></button>
+      <button id="btn-how" class="hitbox-btn" aria-label="게임 방법"></button>
     </div>
 
     <!-- 게임 방법 모달 -->
@@ -320,10 +375,16 @@ canvas.playing-cursor {
     </div>
   </div>
 
-  <!-- 하단 상시 노출 규칙 & 조작 안내 -->
+  <!-- 하단 상시 노출 규칙 & 보존 기록 바 (게임 화면 외부) -->
   <div id="bottom-rule-bar">
-    <span><strong>[조작]</strong> START 원에 마우스를 대면 출발 / 커서 이동으로 즉각 조종 / P키 일시정지</span>
-    <span><strong>[규칙]</strong> 통로를 따라 장애물·시선·파동 피해 6단계 완주 시 성공 (3단계 카드 태그 시 세이브)</span>
+    <div class="rule-row">
+      <span><strong>[조작]</strong> START 원에 마우스를 대면 출발 / 커서 이동으로 즉각 조종 / P키 일시정지</span>
+      <span><strong>[규칙]</strong> 통로를 따라 장애물·시선·파동 피해 6단계 완주 시 성공 (3단계 카드 태그 시 세이브)</span>
+    </div>
+    <div class="record-row">
+      <span>보존 기록 — 총 탈출 성공: <strong id="title-clears">0</strong>회 | 최단 시간: <strong id="title-best">-</strong></span>
+      <button id="btn-reset-save">기록 초기화</button>
+    </div>
   </div>
 </div>
 
@@ -904,7 +965,7 @@ function triggerFail(reasonText) {
 }
 
 // ---------------------------------------------------------
-// 7. 고디테일 벡터 일러스트 캐릭터 작화 (음영·하이라이트·의상 주름·해부학 비례)
+// 7. 고디테일 벡터 일러스트 캐릭터 작화
 // ---------------------------------------------------------
 function drawVectorCharacter(opts) {
   const {
