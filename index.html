@@ -12,7 +12,7 @@
 
 <style>
 
-{
+* {
 box-sizing: border-box;
 
 margin: 0;
@@ -335,6 +335,24 @@ justify-content: center;
 
 }
 
+/* 오프닝 이미지 위 타이틀 화면(이미지 자체를 배경으로 노출하고 버튼만 동작하게 배치) */
+#screen-title {
+background: rgba(9, 13, 22, 0.12);
+backdrop-filter: none;
+justify-content: flex-end;
+padding-bottom: 22px;
+gap: 12px;
+}
+
+#screen-title .title-record {
+background: rgba(15, 23, 42, 0.82);
+padding: 5px 14px;
+border-radius: 999px;
+border: 1px solid rgba(148, 163, 184, 0.35);
+font-size: 13px;
+color: #e2e8f0;
+}
+
 .guide-box {
 
 background: #1e293b;
@@ -455,13 +473,9 @@ color: #34d399;
 
 
 
-<!-- 타이틀 화면 -->
+<!-- 타이틀 화면 (오프닝 이미지 위에 게임 시작 / 게임 방법 버튼 표시) -->
 
 <div id="screen-title" class="overlay hidden">
-
-<h1>🏃 퇴근 런: 6단계 시골행 대탈출</h1>
-
-<p>야근 지옥 회사에서 탈출해 지하철과 역 앞 골목을 뚫고<br>평화로운 시골집 대문까지 들키지 않고 무사히 귀가하세요!</p>
 
 <div class="btn-row">
 
@@ -471,7 +485,7 @@ color: #34d399;
 
 </div>
 
-<div style="font-size:13px; color:#94a3b8; margin-top:4px;">
+<div class="title-record">
 
 보존 기록 — 총 탈출 성공: <strong id="title-clears">0</strong>회 | 최단 시간: <strong id="title-best">-</strong>
 
@@ -485,7 +499,7 @@ color: #34d399;
 
 <!-- 게임 방법 모달 -->
 
-<div id="screen-how" class="overlay hidden">
+<div id="screen-how" class="overlay hidden" style="z-index: 20;">
 
 <h1>📖 게임 방법 및 스테이지 안내</h1>
 
