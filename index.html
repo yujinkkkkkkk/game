@@ -29,7 +29,7 @@ html, body {
   width: 100%;
   max-width: 1060px;
   height: 100vh;
-  max-height: 760px;
+  max-height: 800px;
   display: flex;
   flex-direction: column;
   padding: 10px 16px;
@@ -120,6 +120,110 @@ button.danger {
 
 button.danger:hover {
   background: linear-gradient(180deg, #fb7185 0%, #f43f5e 100%);
+}
+
+/* 관리자 모드 바 (오른쪽 위 가장자리 10회 클릭 시 노출) */
+#admin-bar {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 6px;
+  background: linear-gradient(180deg, #2d210f 0%, #1e160a 100%);
+  border: 1px solid #d97706;
+  border-radius: 8px;
+  padding: 6px 12px;
+  font-size: 12px;
+  box-shadow: 0 4px 14px rgba(217, 119, 6, 0.2);
+}
+
+#admin-bar.hidden {
+  display: none;
+}
+
+.admin-group {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.admin-badge {
+  color: #fbbf24;
+  font-weight: 700;
+  margin-right: 4px;
+}
+
+#admin-bar button {
+  padding: 4px 9px;
+  font-size: 11.5px;
+  background: #3b2d18;
+  border-color: #92400e;
+  color: #fef3c7;
+}
+
+#admin-bar button:hover {
+  background: #523d1e;
+  border-color: #f59e0b;
+}
+
+#admin-bar button.current {
+  background: #d97706;
+  border-color: #fde68a;
+  color: #1c1917;
+  font-weight: 700;
+}
+
+#admin-bar button.active {
+  background: #059669;
+  border-color: #34d399;
+  color: #ffffff;
+  box-shadow: 0 0 8px rgba(52, 211, 153, 0.35);
+}
+
+#btn-admin-ending {
+  background: #14532d !important;
+  border-color: #22c55e !important;
+  color: #dcfce7 !important;
+}
+
+#btn-admin-ending:hover {
+  background: #166534 !important;
+}
+
+#btn-admin-exit {
+  background: #450a0a !important;
+  border-color: #dc2626 !important;
+  color: #fecaca !important;
+}
+
+#btn-admin-exit:hover {
+  background: #7f1d1d !important;
+}
+
+/* 오른쪽 위 클릭 카운트 알림 토스트 */
+#admin-toast {
+  position: fixed;
+  top: 12px;
+  right: 12px;
+  background: rgba(15, 23, 42, 0.92);
+  border: 1px solid #f59e0b;
+  color: #fde68a;
+  padding: 6px 12px;
+  border-radius: 8px;
+  font-size: 12px;
+  font-weight: 700;
+  z-index: 9999;
+  pointer-events: none;
+  opacity: 0;
+  transform: translateY(-4px);
+  transition: opacity 0.18s ease, transform 0.18s ease;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.45);
+}
+
+#admin-toast.show {
+  opacity: 1;
+  transform: translateY(0);
 }
 
 #stage-wrapper {
@@ -347,6 +451,8 @@ canvas.playing-cursor {
 </style>
 </head>
 <body>
+<div id="admin-toast" aria-live="polite"></div>
+
 <div id="app-container">
   <!-- 상단 상태바 & 설정 옵션 -->
   <div id="top-bar">
@@ -362,6 +468,24 @@ canvas.playing-cursor {
       <button id="btn-mute">효과음: 켜짐</button>
       <button id="btn-motion">움직임 줄이기: 끔</button>
       <button id="btn-pause">일시정지 (P)</button>
+    </div>
+  </div>
+
+  <!-- 관리자 모드 패널 (오른쪽 위 가장자리 10번 클릭 시 자동 표시) -->
+  <div id="admin-bar" class="hidden">
+    <div class="admin-group">
+      <span class="admin-badge">🛠 관리자 모드</span>
+      <button class="admin-stage-btn" data-stage="0">1단계</button>
+      <button class="admin-stage-btn" data-stage="1">2단계</button>
+      <button class="admin-stage-btn" data-stage="2">3단계</button>
+      <button class="admin-stage-btn" data-stage="3">4단계</button>
+      <button class="admin-stage-btn" data-stage="4">5단계</button>
+      <button class="admin-stage-btn" data-stage="5">6단계</button>
+    </div>
+    <div class="admin-group">
+      <button id="btn-admin-god" title="장애물·시선·파동 충돌 무시">무적: 끔</button>
+      <button id="btn-admin-ending">엔딩 보기</button>
+      <button id="btn-admin-exit">종료</button>
     </div>
   </div>
 
@@ -395,6 +519,7 @@ canvas.playing-cursor {
       <h2>실패!</h2>
       <p id="fail-reason">장애물에 부딪히거나 시선에 발각되었습니다.</p>
       <div class="btn-row">
+        <button id="btn-retry-stage" class="primary hidden">현재 단계 다시 시작</button>
         <button id="btn-retry-cp" class="primary hidden">세이브포인트(4단계)부터 재시작</button>
         <button id="btn-retry-start" class="danger">1단계부터 다시 시작</button>
       </div>
@@ -455,6 +580,7 @@ endingImg.onerror = () => { endingImgError = true; };
 endingImg.src = 'https://github.com/yujinkkkkkkk/game/blob/main/%EC%97%94%EB%94%A9.webp?raw=true';
 
 // UI 참조
+const appContainer = document.getElementById('app-container');
 const uiState = document.getElementById('ui-state');
 const uiStage = document.getElementById('ui-stage');
 const uiCheckpoint = document.getElementById('ui-checkpoint');
@@ -468,13 +594,71 @@ const screenHow = document.getElementById('screen-how');
 const screenFail = document.getElementById('screen-fail');
 const screenPause = document.getElementById('screen-pause');
 const endingHud = document.getElementById('ending-hud');
+const btnRetryStage = document.getElementById('btn-retry-stage');
 const btnRetryCp = document.getElementById('btn-retry-cp');
 const failReasonEl = document.getElementById('fail-reason');
 const btnHitboxDebug = document.getElementById('btn-hitbox-debug');
 const coordReadout = document.getElementById('coord-readout');
 const stageWrapper = document.getElementById('stage-wrapper');
 
+const adminBar = document.getElementById('admin-bar');
+const adminToast = document.getElementById('admin-toast');
+const adminStageBtns = document.querySelectorAll('.admin-stage-btn');
+const btnAdminGod = document.getElementById('btn-admin-god');
+const btnAdminEnding = document.getElementById('btn-admin-ending');
+const btnAdminExit = document.getElementById('btn-admin-exit');
+
 let debugHitbox = false;
+
+// 관리자 모드 상태
+let adminMode = false;
+let adminInvincible = false;
+let adminUsedInRun = false;
+let adminClickCount = 0;
+let adminLastClickTime = 0;
+let adminToastTimer = null;
+
+const ADMIN_TRIGGER_SIZE = 90;
+const ADMIN_CLICK_TARGET = 10;
+const ADMIN_RESET_MS = 4000;
+
+function showAdminToast(msg, duration = 1200) {
+  adminToast.textContent = msg;
+  adminToast.classList.add('show');
+  if (adminToastTimer) clearTimeout(adminToastTimer);
+  adminToastTimer = setTimeout(() => {
+    adminToast.classList.remove('show');
+  }, duration);
+}
+
+function refreshAdminStageButtons() {
+  const showActive = (gameState === 'PLAYING' || gameState === 'PAUSED' || gameState === 'FAIL');
+  adminStageBtns.forEach((btn) => {
+    const idx = Number(btn.dataset.stage);
+    btn.classList.toggle('current', showActive && idx === currentStageIdx);
+  });
+}
+
+function activateAdminMode() {
+  adminMode = true;
+  adminClickCount = 0;
+  adminBar.classList.remove('hidden');
+  playSound('beep');
+  refreshAdminStageButtons();
+  updateHUD();
+  showAdminToast('🛠 관리자 모드 활성화! 단계 버튼을 눌러 이동하세요.', 2400);
+}
+
+function deactivateAdminMode() {
+  adminMode = false;
+  adminInvincible = false;
+  adminBar.classList.add('hidden');
+  btnAdminGod.textContent = '무적: 끔';
+  btnAdminGod.classList.remove('active');
+  btnRetryStage.classList.add('hidden');
+  updateHUD();
+  showAdminToast('관리자 모드를 종료했습니다.', 1500);
+}
 
 // ---------------------------------------------------------
 // 1. 저장 데이터 관리 및 손상 복구 (T02-C22 ~ T02-C25)
@@ -837,7 +1021,8 @@ function setGameState(newState) {
     FAIL: '탈출 실패',
     ENDING: '탈출 성공 (엔딩)'
   };
-  uiState.textContent = labels[newState] || newState;
+  const baseLabel = labels[newState] || newState;
+  uiState.textContent = adminMode ? `[관리자] ${baseLabel}` : baseLabel;
 
   if (newState === 'TITLE') screenTitle.classList.remove('hidden');
   if (newState === 'FAIL') screenFail.classList.remove('hidden');
@@ -849,6 +1034,7 @@ function setGameState(newState) {
   if (newState !== 'TITLE' || !debugHitbox) {
     coordReadout.textContent = '';
   }
+  refreshAdminStageButtons();
 }
 
 function loadStage(idx) {
@@ -869,6 +1055,7 @@ function loadStage(idx) {
   waitingForStartHover = true;
   canvas.classList.remove('playing-cursor');
   updateHUD();
+  refreshAdminStageButtons();
 }
 
 function startNewRun(fromCheckpoint = false) {
@@ -878,11 +1065,24 @@ function startNewRun(fromCheckpoint = false) {
 
   if (fromCheckpoint && checkpointUnlocked) {
     loadStage(3);
+    adminUsedInRun = adminMode || adminInvincible;
   } else {
     elapsedTime = 0;
     checkpointUnlocked = false;
+    adminUsedInRun = adminMode || adminInvincible;
     loadStage(0);
   }
+  setGameState('PLAYING');
+}
+
+function jumpToStage(idx) {
+  if (!adminMode) return;
+  adminUsedInRun = true;
+  if (gameState === 'LOADING' || gameState === 'TITLE' || gameState === 'ENDING') {
+    elapsedTime = 0;
+  }
+  playSound('stage');
+  loadStage(idx);
   setGameState('PLAYING');
 }
 
@@ -892,13 +1092,87 @@ function updateHUD() {
   uiCheckpoint.style.color = checkpointUnlocked ? '#34d399' : '#38bdf8';
   uiTime.textContent = `${elapsedTime.toFixed(1)}초`;
   if (gameState === 'PLAYING') {
-    uiState.textContent = waitingForStartHover ? 'START에 마우스를 올리세요' : '탈출 진행 중';
+    const playLabel = waitingForStartHover ? 'START에 마우스를 올리세요' : '탈출 진행 중';
+    uiState.textContent = adminMode ? `[관리자] ${playLabel}` : playLabel;
+  } else if (gameState === 'TITLE') {
+    uiState.textContent = adminMode ? '[관리자] 대기 (메인 화면)' : '대기 (메인 화면)';
+  } else if (gameState === 'ENDING') {
+    uiState.textContent = adminMode ? '[관리자] 탈출 성공 (엔딩)' : '탈출 성공 (엔딩)';
   }
 }
 
 // ---------------------------------------------------------
-// 5. 마우스 입력 및 버튼 이벤트
+// 5. 마우스 입력, 버튼 이벤트 & 관리자 모드 해금 트리거
 // ---------------------------------------------------------
+function isTopRightEdgeClick(e) {
+  if (e.target.closest('button')) return false;
+
+  const inWindowCorner =
+    e.clientX >= window.innerWidth - ADMIN_TRIGGER_SIZE &&
+    e.clientY <= ADMIN_TRIGGER_SIZE;
+
+  const stageRect = stageWrapper.getBoundingClientRect();
+  const inStageCorner =
+    e.clientX >= stageRect.right - ADMIN_TRIGGER_SIZE &&
+    e.clientX <= stageRect.right &&
+    e.clientY >= stageRect.top &&
+    e.clientY <= stageRect.top + ADMIN_TRIGGER_SIZE;
+
+  const appRect = appContainer.getBoundingClientRect();
+  const inAppCorner =
+    e.clientX >= appRect.right - ADMIN_TRIGGER_SIZE &&
+    e.clientX <= appRect.right &&
+    e.clientY >= appRect.top &&
+    e.clientY <= appRect.top + ADMIN_TRIGGER_SIZE;
+
+  return inWindowCorner || inStageCorner || inAppCorner;
+}
+
+document.addEventListener('click', (e) => {
+  if (adminMode) return;
+  if (!isTopRightEdgeClick(e)) return;
+
+  const now = performance.now();
+  if (now - adminLastClickTime > ADMIN_RESET_MS) {
+    adminClickCount = 0;
+  }
+  adminLastClickTime = now;
+  adminClickCount += 1;
+
+  if (adminClickCount >= ADMIN_CLICK_TARGET) {
+    activateAdminMode();
+  } else {
+    showAdminToast(`관리자 모드 (${adminClickCount}/${ADMIN_CLICK_TARGET})`, 1100);
+  }
+});
+
+adminStageBtns.forEach((btn) => {
+  btn.addEventListener('click', () => {
+    const idx = Number(btn.dataset.stage);
+    jumpToStage(idx);
+  });
+});
+
+btnAdminGod.addEventListener('click', () => {
+  if (!adminMode) return;
+  adminInvincible = !adminInvincible;
+  if (adminInvincible) adminUsedInRun = true;
+  btnAdminGod.textContent = adminInvincible ? '무적: 켬' : '무적: 끔';
+  btnAdminGod.classList.toggle('active', adminInvincible);
+});
+
+btnAdminEnding.addEventListener('click', () => {
+  if (!adminMode) return;
+  adminUsedInRun = true;
+  playSound('clear');
+  endingTimer = 0;
+  document.getElementById('ending-stats').textContent =
+    '관리자 모드 엔딩 미리보기 (기록에는 반영되지 않습니다)';
+  setGameState('ENDING');
+});
+
+btnAdminExit.addEventListener('click', deactivateAdminMode);
+
 btnHitboxDebug.addEventListener('click', () => {
   debugHitbox = !debugHitbox;
   screenTitle.classList.toggle('debug-hitbox', debugHitbox);
@@ -949,6 +1223,11 @@ document.getElementById('btn-start').addEventListener('click', () => startNewRun
 document.getElementById('btn-how').addEventListener('click', () => screenHow.classList.remove('hidden'));
 document.getElementById('btn-close-how').addEventListener('click', () => screenHow.classList.add('hidden'));
 document.getElementById('btn-retry-start').addEventListener('click', () => startNewRun(false));
+btnRetryStage.addEventListener('click', () => {
+  if (!adminMode) return;
+  loadStage(currentStageIdx);
+  setGameState('PLAYING');
+});
 btnRetryCp.addEventListener('click', () => startNewRun(true));
 document.getElementById('btn-play-again').addEventListener('click', () => startNewRun(false));
 
@@ -1032,6 +1311,8 @@ function isPlayerInCone(px, py, pr, watcher) {
 function triggerFail(reasonText) {
   playSound('fail');
   failReasonEl.textContent = reasonText;
+  btnRetryStage.classList.toggle('hidden', !adminMode);
+  btnRetryStage.textContent = `현재 단계(${currentStageIdx + 1}단계) 다시 시작`;
   btnRetryCp.classList.toggle('hidden', !checkpointUnlocked);
   setGameState('FAIL');
 }
@@ -1845,6 +2126,13 @@ function drawStage() {
 
   ctx.save();
   ctx.translate(player.x, player.y);
+  if (adminInvincible) {
+    ctx.strokeStyle = '#fbbf24';
+    ctx.lineWidth = 2.5;
+    ctx.beginPath();
+    ctx.arc(0, 0, 19, 0, Math.PI * 2);
+    ctx.stroke();
+  }
   ctx.fillStyle = 'rgba(0, 0, 0, 0.35)';
   ctx.beginPath(); ctx.ellipse(0, 5, 13, 10, 0, 0, Math.PI * 2); ctx.fill();
 
@@ -1944,29 +2232,31 @@ function gameLoop(now) {
       elapsedTime += dt;
       if (stageBannerTimer > 0) stageBannerTimer -= dt;
 
-      for (const w of activeWatchers) {
-        if (isPlayerInCone(player.x, player.y, player.radius, w)) {
-          triggerFail(`${w.label}에게 들켰습니다!`);
-          break;
-        }
-      }
-
-      if (gameState === 'PLAYING') {
-        for (const ring of activeRings) {
-          const dist = Math.hypot(player.x - ring.x, player.y - ring.y);
-          if (dist < ring.currentR + player.radius - 4) {
-            triggerFail(`${ring.label} 범위에 휘말렸습니다!`);
+      if (!adminInvincible) {
+        for (const w of activeWatchers) {
+          if (isPlayerInCone(player.x, player.y, player.radius, w)) {
+            triggerFail(`${w.label}에게 들켰습니다!`);
             break;
           }
         }
-      }
 
-      if (gameState === 'PLAYING') {
-        for (const w of activeStage.walls) {
-          if (circleRectIntersect(player.x, player.y, player.radius - 2, w.x, w.y, w.w, w.h)) {
-            const obsName = w.label ? `[${w.label}]` : '벽';
-            triggerFail(`${obsName} 장애물에 부딪혔습니다!`);
-            break;
+        if (gameState === 'PLAYING') {
+          for (const ring of activeRings) {
+            const dist = Math.hypot(player.x - ring.x, player.y - ring.y);
+            if (dist < ring.currentR + player.radius - 4) {
+              triggerFail(`${ring.label} 범위에 휘말렸습니다!`);
+              break;
+            }
+          }
+        }
+
+        if (gameState === 'PLAYING') {
+          for (const w of activeStage.walls) {
+            if (circleRectIntersect(player.x, player.y, player.radius - 2, w.x, w.y, w.w, w.h)) {
+              const obsName = w.label ? `[${w.label}]` : '벽';
+              triggerFail(`${obsName} 장애물에 부딪혔습니다!`);
+              break;
+            }
           }
         }
       }
@@ -1985,16 +2275,21 @@ function gameLoop(now) {
             loadStage(currentStageIdx + 1);
           } else {
             playSound('clear');
-            saveData.clears += 1;
-            if (saveData.bestTime === null || elapsedTime < saveData.bestTime) {
-              saveData.bestTime = Number(elapsedTime.toFixed(1));
-            }
-            persistSaveData(saveData);
-            refreshSaveUI();
-
             endingTimer = 0;
-            document.getElementById('ending-stats').textContent =
-              `총 탈출 소요 시간: ${elapsedTime.toFixed(1)}초 (난이도: ${difficultyHard ? '어려움' : '보통'})`;
+
+            if (adminUsedInRun || adminMode || adminInvincible) {
+              document.getElementById('ending-stats').textContent =
+                `총 탈출 소요 시간: ${elapsedTime.toFixed(1)}초 (관리자 모드 — 기록 미반영)`;
+            } else {
+              saveData.clears += 1;
+              if (saveData.bestTime === null || elapsedTime < saveData.bestTime) {
+                saveData.bestTime = Number(elapsedTime.toFixed(1));
+              }
+              persistSaveData(saveData);
+              refreshSaveUI();
+              document.getElementById('ending-stats').textContent =
+                `총 탈출 소요 시간: ${elapsedTime.toFixed(1)}초 (난이도: ${difficultyHard ? '어려움' : '보통'})`;
+            }
             setGameState('ENDING');
           }
         }
