@@ -593,6 +593,12 @@ const W = canvas.width;
 
 const H = canvas.height;
 
+// 오프닝 / 엔딩 이미지 로드
+const openingImg = new Image();
+openingImg.src = 'https://github.com/yujinkkkkkkk/game/blob/main/%EC%98%A4%ED%94%84%EB%8B%9D.webp?raw=true';
+const endingImg = new Image();
+endingImg.src = 'https://github.com/yujinkkkkkkk/game/blob/main/%EC%97%94%EB%94%A9.webp?raw=true';
+
 
 
 // UI 참조
@@ -2563,6 +2569,11 @@ ctx.fillText(`${Math.floor(progress)}%`, W / 2, by + 42);
 
 function drawIntroCutscene(t) {
 
+if (openingImg.complete && openingImg.naturalWidth > 0) {
+ctx.drawImage(openingImg, 0, 0, W, H);
+return;
+}
+
 ctx.fillStyle = '#0b101d';
 
 ctx.fillRect(0, 0, W, H);
@@ -2872,6 +2883,11 @@ ctx.fillText('6단계 시골행 대탈출 시작!', p.x + p.w / 2, p.y + 408);
 
 
 function drawEndingCutscene(t) {
+
+if (endingImg.complete && endingImg.naturalWidth > 0) {
+ctx.drawImage(endingImg, 0, 0, W, H);
+return;
+}
 
 // 따스한 하늘 그라데이션
 
